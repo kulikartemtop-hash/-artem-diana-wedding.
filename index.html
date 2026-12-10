@@ -10,6 +10,20 @@
 /* Slightly larger typography for comfortable reading */
 body{font-size:16px}.eyebrow{font-size:11px}.sub{font-size:11px}.nav a{font-size:10px}.intro{font-size:19px}.unit span{font-size:10px}.card p,.small{font-size:13px}.desc p{font-size:12px}.field label{font-size:10px}.field input,.field select,.field textarea{font-size:14px}.btn{font-size:10px}.scroll{font-size:11px}.status{font-size:13px}
 @media(max-width:700px){.section{padding:70px 0}.cards{grid-template-columns:1fr}.venue{grid-template-columns:1fr}.photo{min-height:230px}.gallery{grid-template-columns:1fr 1fr;grid-auto-rows:150px}.gallery .tall{grid-row:span 2}.fields{grid-template-columns:1fr}.full{grid-column:auto}.event{grid-template-columns:1fr 48px 1fr}.desc{padding:0 7px}.desc h3{font-size:21px}.count{gap:5px}.unit{padding:16px 3px}.unit span{font-size:7px}.navin{gap:11px}.nav a{font-size:8px}}
+
+/* Consistent schedule: descriptions on the left, time on the right */
+.event{display:grid;grid-template-columns:minmax(0,1fr) 88px;align-items:center;gap:16px;margin:34px 0}
+.event .desc{grid-column:1;text-align:left!important;padding:0}
+.event .time{grid-column:2;grid-row:1;text-align:right;font-size:23px;white-space:nowrap}
+.event>div:empty{display:none}
+.event .desc h3{font-size:32px}
+.event .desc p{font-size:15px;line-height:1.8}
+@media(max-width:700px){
+ .event{grid-template-columns:minmax(0,1fr) 76px;gap:10px;margin:30px 0}
+ .event .desc h3{font-size:27px}
+ .event .desc p{font-size:14px;line-height:1.75}
+ .event .time{font-size:21px}
+}
 </style></head><body>
 <header class="hero" id="top"><div class="hero-in"><div class="eyebrow">Приглашение на свадьбу</div><h1>Артём <span class="amp">&</span><br>Диана</h1><div class="date">11 · 09 · 2027</div><div class="sub">Мы будем счастливы разделить этот день с вами</div><a class="scroll" href="#invite">Листайте вниз ↓</a></div></header>
 <nav class="nav"><div class="navin"><a href="#invite">Приглашение</a><a href="#schedule">Программа</a><a href="#place">Место</a><a href="#gallery">Галерея</a><a href="#rsvp">Ответ</a></div></nav>
