@@ -430,6 +430,10 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 #envelopeStage:not(.extracting) .invitation-paper{clip-path:inset(0 0 100% 0)!important;visibility:hidden!important;opacity:0!important}
 #envelopeStage.extracting .invitation-paper{visibility:visible!important;opacity:1!important}
 #envelopeStage.pulling .invitation-paper{animation:paperRevealSlow 4.5s cubic-bezier(.35,.04,.2,1) forwards!important}
+
+/* Make the invitation greeting easier to read. */
+#invite .eyebrow:first-child{font-size:14px;letter-spacing:.28em}
+@media(max-width:600px){#invite .eyebrow:first-child{font-size:12px;letter-spacing:.2em}}
 </style>
 </head>
 <body class="locked">
@@ -461,7 +465,7 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 </div>
 <header class="hero" id="top"><div class="hero-in"><div class="eyebrow">Приглашение на свадьбу</div><h1>Артём <span class="amp">&</span><br>Диана</h1><div class="date">11 · 09 · 2027</div><div class="sub">Мы будем счастливы разделить этот день с вами</div><a class="scroll" href="#invite">Листайте вниз <span class="spark">✦</span></a></div></header>
 <nav class="nav"><div class="navin"><a href="#invite">Приглашение</a><a href="#schedule">Программа</a><a href="#place">Место</a><a href="#wishes">Пожелания</a><a href="#rsvp">RSVP</a></div></nav>
-<section class="section wrap center" id="invite"><div class="reveal"><div class="eyebrow">Дорогие родные и друзья</div><div class="names">Артём <span class="amp">&</span> Диана</div><div class="orn">✦　✧　✦</div><p class="intro">В нашей жизни скоро произойдёт очень важное и счастливое событие — мы станем семьёй. И нам особенно хочется, чтобы рядом в этот день были самые близкие люди. Будем рады видеть вас на нашей свадьбе!</p><div class="eyebrow">До нашей свадьбы осталось</div><div class="count"><div class="unit"><b id="days">000</b><span>дней</span></div><div class="unit"><b id="hours">00</b><span>часов</span></div><div class="unit"><b id="minutes">00</b><span>минут</span></div><div class="unit"><b id="seconds">00</b><span>секунд</span></div></div></div></section>
+<section class="section wrap center" id="invite"><div class="reveal"><div class="eyebrow">Дорогие родные и друзья</div><div class="orn">✦　✧　✦</div><p class="intro">В нашей жизни скоро произойдёт очень важное и счастливое событие — мы станем семьёй. И нам особенно хочется, чтобы рядом в этот день были самые близкие люди. Будем рады видеть вас на нашей свадьбе!</p><div class="eyebrow">До нашей свадьбы осталось</div><div class="count"><div class="unit"><b id="days">000</b><span>дней</span></div><div class="unit"><b id="hours">00</b><span>часов</span></div><div class="unit"><b id="minutes">00</b><span>минут</span></div><div class="unit"><b id="seconds">00</b><span>секунд</span></div></div></div></section>
 <section class="section" id="schedule"><div class="wrap"><div class="reveal"><div class="eyebrow center">11 сентября 2027</div><h2 class="title">План нашего дня</h2><p class="intro">Предварительная программа праздника. Точное расписание добавим, когда всё будет утверждено.</p><div class="timeline">
 <div class="event"><div class="desc"><h3>Сбор гостей</h3><p>Встречаемся, обнимаемся и настраиваемся на праздник</p></div><div class="time">14:00</div></div>
 <div class="event"><div class="desc"><h3>Церемония</h3><p>Самый трогательный момент нашего дня</p></div><div class="time">15:00</div></div>
