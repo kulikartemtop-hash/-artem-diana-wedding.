@@ -147,6 +147,75 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 @media(prefers-reduced-motion:reduce){
  #envelopeStage.pulling .invitation-paper{animation:none;clip-path:inset(0);transform:translate3d(0,-205px,0)}
 }
+
+/* TRUE SLIDE-OUT: the letter stays behind the pocket face while it rises */
+.envelope-pocket{z-index:5!important;overflow:visible!important}
+.invitation-paper{
+ top:137px!important;
+ z-index:3!important;
+ clip-path:none!important;
+ transform:translate3d(0,0,0) rotateX(0deg) scale(.985)!important;
+ transform-origin:50% 50%;
+ transition:none!important;
+ animation:none;
+ will-change:transform;
+}
+#envelopeStage.extracting .envelope-pocket{z-index:5!important}
+#envelopeStage.extracting .invitation-paper{
+ z-index:3!important;
+ clip-path:none!important;
+ transform:translate3d(0,0,0) scale(.985)!important;
+ filter:drop-shadow(0 3px 5px #0005);
+}
+#envelopeStage.pulling .invitation-paper{
+ animation:letterSlideOut 5.6s cubic-bezier(.42,.02,.22,1) forwards!important;
+}
+@keyframes letterSlideOut{
+ 0%{transform:translate3d(0,0,0) rotateX(1deg) scale(.985);filter:drop-shadow(0 3px 5px #0005)}
+ 12%{transform:translate3d(0,-5px,1px) rotateX(1deg) scale(.988)}
+ 28%{transform:translate3d(0,-23px,5px) rotateX(.8deg) scale(.99)}
+ 48%{transform:translate3d(0,-62px,14px) rotateX(.6deg) scale(.995)}
+ 68%{transform:translate3d(0,-116px,28px) rotateX(.4deg) scale(1)}
+ 86%{transform:translate3d(0,-174px,43px) rotateX(.2deg) scale(1)}
+ 100%{transform:translate3d(0,-205px,55px) rotateX(0deg) scale(1.01);filter:drop-shadow(0 18px 16px #0007)}
+}
+#envelopeStage.revealed .invitation-paper{
+ z-index:3!important;
+ clip-path:none!important;
+ transform:translate3d(0,-205px,55px) scale(1.01)!important;
+ filter:drop-shadow(0 18px 16px #0007);
+}
+.envelope-flap{transition:transform 2.5s cubic-bezier(.4,.02,.2,1)!important}
+#envelopeStage.opening .envelope-flap{transform:rotateX(178deg);z-index:8}
+#envelopeStage.opening .envelope-seal{transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:600px){
+ .invitation-paper{top:128px!important}
+ @keyframes letterSlideOut{
+  0%{transform:translate3d(0,0,0) rotateX(1deg) scale(.985);filter:drop-shadow(0 3px 5px #0005)}
+  12%{transform:translate3d(0,-4px,1px) rotateX(1deg) scale(.988)}
+  28%{transform:translate3d(0,-20px,5px) rotateX(.8deg) scale(.99)}
+  48%{transform:translate3d(0,-57px,13px) rotateX(.6deg) scale(.995)}
+  68%{transform:translate3d(0,-108px,25px) rotateX(.4deg) scale(1)}
+  86%{transform:translate3d(0,-164px,40px) rotateX(.2deg) scale(1)}
+  100%{transform:translate3d(0,-195px,50px) rotateX(0deg) scale(1.01);filter:drop-shadow(0 18px 16px #0007)}
+ }
+ #envelopeStage.revealed .invitation-paper{transform:translate3d(0,-195px,50px) scale(1.01)!important}
+}
+@media(max-width:360px){
+ .invitation-paper{top:119px!important}
+ @keyframes letterSlideOut{
+  0%{transform:translate3d(0,0,0) scale(.985)}
+  15%{transform:translate3d(0,-4px,1px) scale(.988)}
+  35%{transform:translate3d(0,-25px,6px) scale(.99)}
+  58%{transform:translate3d(0,-78px,18px) scale(.995)}
+  82%{transform:translate3d(0,-140px,34px) scale(1)}
+  100%{transform:translate3d(0,-180px,45px) scale(1.01);filter:drop-shadow(0 18px 16px #0007)}
+ }
+ #envelopeStage.revealed .invitation-paper{transform:translate3d(0,-180px,45px) scale(1.01)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #envelopeStage.pulling .invitation-paper{animation:none!important;transform:translate3d(0,-195px,0)!important}
+}
 </style>
 </head>
 <body class="locked">
@@ -213,7 +282,7 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 const target=new Date(2027,8,11,14,0,0);
 function updateCountdown(){let n=Math.max(0,target-Date.now());const d=Math.floor(n/86400000),h=Math.floor(n/3600000)%24,m=Math.floor(n/60000)%60,s=Math.floor(n/1000)%60;document.getElementById('days').textContent=String(d).padStart(3,'0');document.getElementById('hours').textContent=String(h).padStart(2,'0');document.getElementById('minutes').textContent=String(m).padStart(2,'0');document.getElementById('seconds').textContent=String(s).padStart(2,'0')}
 updateCountdown();setInterval(updateCountdown,1000);
-document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','pulling','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},1600);setTimeout(()=>screen.classList.add('closed'),2800);return}setTimeout(()=>{stage.classList.add('extracting');button.textContent='Приглашение для вас';if(hint)hint.textContent='11 сентября 2027'},1550);setTimeout(()=>stage.classList.add('pulling'),1750);setTimeout(()=>stage.classList.add('revealed'),5000);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},8200);setTimeout(()=>screen.classList.add('closed'),9500)});
+document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','pulling','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},1800);setTimeout(()=>screen.classList.add('closed'),3000);return}setTimeout(()=>{stage.classList.add('extracting','pulling');button.textContent='Письмо медленно выходит…';if(hint)hint.textContent='11 сентября 2027'},2500);setTimeout(()=>{stage.classList.add('revealed');button.textContent='Приглашение для вас'},8100);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},10800);setTimeout(()=>screen.classList.add('closed'),12000)});
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
 const lightbox=document.getElementById('lightbox'),lightboxImage=document.getElementById('lightboxImage');
