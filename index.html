@@ -35,46 +35,53 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 .intro-names{max-width:100%;white-space:nowrap;font-size:clamp(38px,8.4vw,68px);letter-spacing:-.035em}
 @media(max-width:380px){.intro-frame{padding:34px 14px}.seal{width:96px;height:96px;font-size:29px}.intro-names{font-size:clamp(34px,8.2vw,42px)}}
 
-/* Refined envelope: closed card is fully tucked inside the pocket */
-#introScreen{overflow:hidden}
-.intro-frame{min-height:620px;justify-content:center;gap:0}
-.envelope-stage{width:min(390px,88vw);height:300px;position:relative;margin:32px auto 20px;perspective:1400px;filter:drop-shadow(0 22px 32px #0009);isolation:isolate}
-.envelope-back{position:absolute;left:0;right:0;top:48px;height:202px;background:linear-gradient(145deg,#4b3a22,#1b160e 72%);border:1px solid #b8965a;z-index:1}
-.invitation-paper{position:absolute;left:7%;width:86%;height:188px;top:55px;background:linear-gradient(160deg,#fbf6eb,#e7d9bd);color:#302719;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 18px #0008;padding:13px 8px;transform:translate3d(0,0,0) scale(.97);transition:transform 2.45s cubic-bezier(.2,.72,.18,1);will-change:transform}
-.paper-ornament{font-size:12px;color:#9d7b45;letter-spacing:.2em;margin-bottom:7px}
-.paper-monogram{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;flex-wrap:nowrap;font:italic 29px/1 var(--serif);color:#71562e;min-width:0}
-.paper-monogram span{display:inline-block;white-space:nowrap;color:#b08a4c}
-.paper-rule{width:62%;height:1px;background:#b99b69;margin:8px auto}
-.paper-names{font:400 clamp(23px,5.8vw,32px)/1 var(--serif);white-space:nowrap;letter-spacing:-.025em}
-.paper-names i{font-style:italic;color:#b08a4c}
-.paper-date{font:500 9px var(--sans);letter-spacing:.22em;color:#735c3a;margin-top:10px;white-space:nowrap}
-.paper-caption{font:italic 13px var(--serif);color:#786647;margin-top:7px;white-space:nowrap}
-.envelope-front{position:absolute;left:0;right:0;top:48px;height:202px;background:linear-gradient(145deg,#302416,#17120c);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);z-index:5;pointer-events:none}
-.envelope-flap{position:absolute;left:0;right:0;top:48px;height:101px;background:linear-gradient(160deg,#80643a,#3c2c18);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transform:rotateX(0deg);backface-visibility:hidden;z-index:6;transition:transform 1.7s cubic-bezier(.35,.02,.2,1);will-change:transform}
-.envelope-seal{position:absolute;z-index:7;left:50%;top:58%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2px;white-space:nowrap;flex-wrap:nowrap;background:radial-gradient(circle at 35% 30%,#e4c88d,#9d7139 65%,#5e401f);border:1px solid #e5c98e;color:#fff0d1;font:italic 18px/1 var(--serif);box-shadow:0 4px 15px #0009;transition:opacity .75s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
-.envelope-seal span{display:inline-block;font:italic 18px/1 var(--serif);white-space:nowrap}
-.envelope-seal i{font:italic 13px/1 var(--serif);white-space:nowrap}
-.envelope-glow{position:absolute;inset:5%;border-radius:50%;background:#c9a96e;filter:blur(48px);opacity:0;z-index:0;transition:opacity 1.6s ease}
-#envelopeStage.opening .envelope-flap{transform:rotateX(180deg);z-index:2}
-#envelopeStage.opening .envelope-seal{opacity:0;transform:translate(-50%,-50%) scale(.6)}
-#envelopeStage.opening .envelope-glow{opacity:.14}
-#envelopeStage.extracting .invitation-paper{transform:translate3d(0,-145px,0) scale(1)}
-#openInvite{margin-top:4px;position:relative;z-index:8}
-.intro-hint{margin-top:17px;letter-spacing:.08em}
-#introScreen.leaving{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 1.35s ease,visibility 1.35s ease}
-@media(max-width:430px){
- .intro-frame{min-height:570px;padding:30px 14px}
- .envelope-stage{height:270px;margin:25px auto 16px}
- .envelope-back,.envelope-front{top:42px;height:190px}
- .envelope-flap{top:42px;height:95px}
- .invitation-paper{top:47px;height:176px}
- .paper-names{font-size:clamp(21px,5.5vw,27px)}
- .paper-monogram{font-size:26px}
- .envelope-seal{width:50px;height:50px}
-}
-@media(prefers-reduced-motion:reduce){
- .invitation-paper,.envelope-flap,.envelope-seal,.envelope-glow,#introScreen.leaving{transition-duration:.01ms!important}
-}</style>
+
+/* CINEMATIC LAYERED ENVELOPE */
+#introScreen{overflow:hidden;background:radial-gradient(ellipse at 50% 43%,#302516 0%,#17130d 30%,#090908 70%)}
+#introScreen:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 0 25%,#000b 85%)}
+.intro-frame{width:min(660px,100%);min-height:650px;justify-content:center;padding:36px 20px;gap:0;border-color:#c9a96e66;background:linear-gradient(145deg,#ffffff06,transparent 45%,#0003);box-shadow:0 35px 100px #0008,inset 0 0 55px #c9a96e0a}
+.envelope-stage{width:min(420px,88vw);height:340px;position:relative;margin:25px auto 10px;perspective:1600px;perspective-origin:50% 38%;isolation:isolate;filter:drop-shadow(0 28px 25px #000a)}
+.envelope-stage:after{content:"";position:absolute;left:12%;right:12%;bottom:17px;height:26px;border-radius:50%;background:#000;filter:blur(19px);opacity:.7;z-index:0}
+.envelope-back{position:absolute;left:2%;right:2%;top:64px;height:218px;z-index:1;border:1px solid #b9965d;background:linear-gradient(145deg,#4b3b26,#21190f 55%,#302315);box-shadow:inset 0 0 0 5px #09080655,inset 0 0 30px #0009}
+.envelope-back:before{content:"";position:absolute;inset:8px;border:1px solid #d4b77b44}
+.invitation-paper{position:absolute;left:8%;width:84%;height:232px;top:49px;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 10px;color:#382b1a;text-align:center;background:linear-gradient(105deg,#d9c9a9,#fff9ed 16%,#f4ead8 55%,#e2d1b2);border:1px solid #c7a96f;box-shadow:0 7px 24px #0009,inset 0 0 0 5px #fff8,inset 0 0 0 6px #b99a6555;transform:translate3d(0,0,0) scale(.985);transform-origin:50% 100%;transition:transform 2.1s cubic-bezier(.18,.72,.18,1),filter 1.4s ease;will-change:transform;overflow:hidden}
+.invitation-paper:before{content:"";position:absolute;inset:12px;border:1px solid #a98a575e;pointer-events:none}
+.invitation-paper:after{content:"";position:absolute;inset:0;opacity:.18;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 4px,#8d71451a 4px 5px)}
+.paper-ornament{position:relative;z-index:1;font:14px var(--serif);color:#9b7944;letter-spacing:.28em;margin-bottom:10px}
+.paper-monogram{position:relative;z-index:1;display:flex;align-items:center;gap:8px;white-space:nowrap;font:italic 29px/1 var(--serif);color:#71562e}
+.paper-monogram span{color:#b08a4c}
+.paper-rule{position:relative;z-index:1;width:58%;height:1px;background:linear-gradient(90deg,transparent,#a98a57,transparent);margin:12px auto}
+.paper-names{position:relative;z-index:1;font:400 clamp(26px,6vw,35px)/1 var(--serif);white-space:nowrap;letter-spacing:-.025em;color:#332719}
+.paper-names i{font-style:italic;color:#a17a40}
+.paper-date{position:relative;z-index:1;font:600 10px var(--sans);letter-spacing:.2em;color:#80623a;margin-top:13px;white-space:nowrap}
+.paper-caption{position:relative;z-index:1;font:italic 15px var(--serif);color:#786647;margin-top:10px;white-space:nowrap}
+.envelope-pocket{position:absolute;left:2%;right:2%;top:64px;height:218px;z-index:5;pointer-events:none}
+.envelope-front{position:absolute;inset:0;background:linear-gradient(145deg,#302416,#17120c 55%,#38291a);clip-path:polygon(0 0,50% 53%,100% 0,100% 100%,0 100%);filter:drop-shadow(0 -2px 2px #0008)}
+.envelope-front:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#ffffff0b,transparent 45%,#0005);clip-path:polygon(0 0,50% 53%,100% 0,100% 100%,0 100%)}
+.envelope-fold-left,.envelope-fold-right,.envelope-bottom-fold{position:absolute;inset:0;z-index:2}
+.envelope-fold-left{background:linear-gradient(135deg,#6b5230,#251b10 72%);clip-path:polygon(0 0,51% 53%,0 100%)}
+.envelope-fold-right{background:linear-gradient(225deg,#765b35,#21180e 72%);clip-path:polygon(100% 0,49% 53%,100% 100%)}
+.envelope-bottom-fold{z-index:3;background:linear-gradient(0deg,#100d09,#38291a 70%,#4a3821);clip-path:polygon(0 100%,50% 49%,100% 100%);opacity:.9}
+.envelope-flap{position:absolute;left:2%;right:2%;top:64px;height:116px;z-index:8;transform-origin:50% 0%;transform:rotateX(0deg);transform-style:preserve-3d;backface-visibility:visible;transition:transform 1.45s cubic-bezier(.34,.02,.2,1);will-change:transform}
+.envelope-flap:before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#8a6c3f,#4b3820 56%,#302315);clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 4px 5px #0008);backface-visibility:hidden}
+.envelope-flap:after{content:"";position:absolute;inset:0;background:linear-gradient(20deg,#2a1d10,#765b35);clip-path:polygon(0 0,100% 0,50% 100%);transform:rotateY(180deg);backface-visibility:hidden}
+.envelope-seal{position:absolute;z-index:10;left:50%;top:47%;width:68px;height:68px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;border-radius:48% 52% 46% 54%;background:radial-gradient(circle at 32% 25%,#f0d99e,#c69a53 38%,#8e612d 74%,#5a3a1d);border:1px solid #efd59a;color:#fff0d1;box-shadow:0 5px 12px #0009,inset 0 2px 5px #fff8,inset 0 -5px 9px #4a2d17;transition:opacity .35s ease,transform .65s cubic-bezier(.2,.8,.2,1);font:italic 22px var(--serif)}
+.envelope-seal:before{content:"";position:absolute;inset:5px;border:1px solid #f8e5b477;border-radius:50%}
+.envelope-seal span{font:italic 22px var(--serif);position:relative;z-index:1}.envelope-seal i{font:italic 16px var(--serif);position:relative;z-index:1}
+.envelope-glow{position:absolute;left:20%;right:20%;top:30%;height:100px;border-radius:50%;background:#d6ad66;filter:blur(55px);opacity:0;z-index:0;transition:opacity 1.2s ease}
+#envelopeStage.opening .envelope-seal{opacity:0;transform:translate(-50%,-50%) scale(1.55) rotate(18deg)}
+#envelopeStage.opening .envelope-flap{transform:rotateX(180deg)}
+#envelopeStage.opening .envelope-glow{opacity:.24}
+#envelopeStage.extracting .invitation-paper{transform:translate3d(0,-202px,75px) rotateX(2deg) scale(1);filter:drop-shadow(0 15px 12px #0005)}
+#envelopeStage.revealed .invitation-paper{transform:translate3d(0,-216px,95px) rotateX(0deg) scale(1.015)}
+#openInvite{margin-top:4px;position:relative;z-index:12;min-width:230px}
+#openInvite:disabled{opacity:.65;cursor:default;transform:none}
+.intro-hint{margin-top:17px;letter-spacing:.1em;color:#b6a789}
+#introScreen.leaving{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 1.15s ease,visibility 1.15s ease}
+@media(max-width:600px){.intro-frame{min-height:610px;padding:30px 12px;width:100%}.envelope-stage{height:310px;margin:20px auto 6px;width:min(390px,92vw)}.envelope-back,.envelope-pocket{top:59px;height:205px}.envelope-flap{top:59px;height:108px}.invitation-paper{top:47px;height:218px}.paper-names{font-size:clamp(24px,6.4vw,31px)}.paper-monogram{font-size:27px}.paper-date{font-size:9px;letter-spacing:.16em}.paper-caption{font-size:13px}.envelope-seal{width:60px;height:60px}#envelopeStage.extracting .invitation-paper{transform:translate3d(0,-188px,70px) rotateX(2deg) scale(1)}#envelopeStage.revealed .invitation-paper{transform:translate3d(0,-198px,82px) scale(1.01)}}
+@media(max-width:360px){.intro-frame{min-height:580px;padding:26px 8px}.envelope-stage{width:94vw;height:290px}.envelope-back,.envelope-pocket{top:53px;height:190px}.envelope-flap{top:53px;height:100px}.invitation-paper{height:202px;top:42px}.paper-names{font-size:23px}.paper-date{font-size:8px;letter-spacing:.13em}.paper-caption{font-size:12px}#envelopeStage.extracting .invitation-paper{transform:translate3d(0,-176px,65px) scale(1)}#envelopeStage.revealed .invitation-paper{transform:translate3d(0,-185px,75px) scale(1.01)}}
+@media(prefers-reduced-motion:reduce){.invitation-paper,.envelope-flap,.envelope-seal,.envelope-glow,#introScreen.leaving{transition-duration:.01ms!important}}
+</style>
 </head>
 <body class="locked">
 <div class="grain"></div>
@@ -91,8 +98,11 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
     <div class="paper-date">11 · СЕНТЯБРЯ · 2027</div>
     <div class="paper-caption">Будем счастливы видеть вас</div>
    </div>
+   <div class="envelope-pocket">
+    <div class="envelope-fold-left"></div><div class="envelope-fold-right"></div>
+    <div class="envelope-bottom-fold"></div><div class="envelope-front"></div>
+   </div>
    <div class="envelope-flap"></div>
-   <div class="envelope-front"></div>
    <div class="envelope-seal"><span>А</span><i>&</i><span>Д</span></div>
    <div class="envelope-glow"></div>
   </div>
@@ -137,7 +147,7 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 const target=new Date(2027,8,11,14,0,0);
 function updateCountdown(){let n=Math.max(0,target-Date.now());const d=Math.floor(n/86400000),h=Math.floor(n/3600000)%24,m=Math.floor(n/60000)%60,s=Math.floor(n/1000)%60;document.getElementById('days').textContent=String(d).padStart(3,'0');document.getElementById('hours').textContent=String(h).padStart(2,'0');document.getElementById('minutes').textContent=String(m).padStart(2,'0');document.getElementById('seconds').textContent=String(s).padStart(2,'0')}
 updateCountdown();setInterval(updateCountdown,1000);
-document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;button.textContent='Конверт открывается…';if(hint)hint.textContent='Для вас с любовью';stage.classList.add('opening');setTimeout(()=>{stage.classList.add('extracting');button.textContent='Приглашение для вас'},1150);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},4400);setTimeout(()=>screen.classList.add('closed'),5800)});
+document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},900);setTimeout(()=>screen.classList.add('closed'),2100);return}setTimeout(()=>{button.textContent='Приглашение для вас';stage.classList.add('extracting');if(hint)hint.textContent='11 сентября 2027'},1050);setTimeout(()=>stage.classList.add('revealed'),3300);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},5100);setTimeout(()=>screen.classList.add('closed'),6300)});
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
 const lightbox=document.getElementById('lightbox'),lightboxImage=document.getElementById('lightboxImage');
