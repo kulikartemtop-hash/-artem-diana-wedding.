@@ -332,6 +332,69 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 @media(prefers-reduced-motion:reduce){
  #envelopeStage.pulling .invitation-paper{animation:none!important;z-index:7!important;transform:translate3d(0,-182px,0)!important}
 }
+
+/* Letter reveal v3: fixed foreground layer + animated paper mask; no z-index pop */
+#envelopeStage .invitation-paper{
+ z-index:7!important;
+ top:59px!important;height:205px!important;left:8%!important;width:84%!important;
+ clip-path:inset(0 0 86% 0)!important;
+ transform:translate3d(0,0,0) scale(.985)!important;
+ transform-origin:50% 50%!important;
+ animation:none!important;transition:none!important;
+ will-change:transform,clip-path;
+}
+#envelopeStage.extracting .invitation-paper{
+ z-index:7!important;clip-path:inset(0 0 86% 0)!important;
+ transform:translate3d(0,0,0) scale(.985)!important;
+}
+#envelopeStage.pulling .invitation-paper{
+ animation:paperRevealSlow 11s cubic-bezier(.42,.04,.18,1) forwards!important;
+}
+@keyframes paperRevealSlow{
+ 0%{clip-path:inset(0 0 86% 0);transform:translate3d(0,0,0) scale(.985);filter:drop-shadow(0 2px 3px #0004)}
+ 12%{clip-path:inset(0 0 82% 0);transform:translate3d(0,-3px,0) scale(.986)}
+ 25%{clip-path:inset(0 0 73% 0);transform:translate3d(0,-13px,1px) scale(.988)}
+ 40%{clip-path:inset(0 0 59% 0);transform:translate3d(0,-35px,3px) scale(.99)}
+ 56%{clip-path:inset(0 0 41% 0);transform:translate3d(0,-69px,6px) scale(.994)}
+ 72%{clip-path:inset(0 0 23% 0);transform:translate3d(0,-112px,10px) scale(.997)}
+ 88%{clip-path:inset(0 0 7% 0);transform:translate3d(0,-160px,15px) scale(1)}
+ 100%{clip-path:inset(0);transform:translate3d(0,-184px,20px) scale(1.005);filter:drop-shadow(0 16px 14px #0007)}
+}
+#envelopeStage.revealed .invitation-paper{
+ z-index:7!important;clip-path:inset(0)!important;
+ transform:translate3d(0,-184px,20px) scale(1.005)!important;
+ filter:drop-shadow(0 16px 14px #0007)
+}
+@media(max-width:600px){
+ #envelopeStage .invitation-paper{top:59px!important;height:205px!important}
+ @keyframes paperRevealSlow{
+  0%{clip-path:inset(0 0 86% 0);transform:translate3d(0,0,0) scale(.985);filter:drop-shadow(0 2px 3px #0004)}
+  12%{clip-path:inset(0 0 82% 0);transform:translate3d(0,-3px,0) scale(.986)}
+  25%{clip-path:inset(0 0 73% 0);transform:translate3d(0,-12px,1px) scale(.988)}
+  40%{clip-path:inset(0 0 59% 0);transform:translate3d(0,-32px,3px) scale(.99)}
+  56%{clip-path:inset(0 0 41% 0);transform:translate3d(0,-63px,6px) scale(.994)}
+  72%{clip-path:inset(0 0 23% 0);transform:translate3d(0,-103px,10px) scale(.997)}
+  88%{clip-path:inset(0 0 7% 0);transform:translate3d(0,-148px,15px) scale(1)}
+  100%{clip-path:inset(0);transform:translate3d(0,-170px,20px) scale(1.005);filter:drop-shadow(0 16px 14px #0007)}
+ }
+ #envelopeStage.revealed .invitation-paper{transform:translate3d(0,-170px,20px) scale(1.005)!important}
+}
+@media(max-width:360px){
+ #envelopeStage .invitation-paper{top:53px!important;height:190px!important}
+ @keyframes paperRevealSlow{
+  0%{clip-path:inset(0 0 86% 0);transform:translate3d(0,0,0) scale(.985)}
+  14%{clip-path:inset(0 0 81% 0);transform:translate3d(0,-3px,0) scale(.986)}
+  28%{clip-path:inset(0 0 70% 0);transform:translate3d(0,-12px,1px) scale(.988)}
+  44%{clip-path:inset(0 0 54% 0);transform:translate3d(0,-31px,3px) scale(.99)}
+  62%{clip-path:inset(0 0 34% 0);transform:translate3d(0,-65px,6px) scale(.994)}
+  80%{clip-path:inset(0 0 15% 0);transform:translate3d(0,-112px,11px) scale(.998)}
+  100%{clip-path:inset(0);transform:translate3d(0,-157px,18px) scale(1.005);filter:drop-shadow(0 16px 14px #0007)}
+ }
+ #envelopeStage.revealed .invitation-paper{transform:translate3d(0,-157px,18px) scale(1.005)!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #envelopeStage.pulling .invitation-paper{animation:none!important;clip-path:inset(0)!important;transform:translate3d(0,-170px,0)!important}
+}
 </style>
 </head>
 <body class="locked">
@@ -398,7 +461,7 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 const target=new Date(2027,8,11,14,0,0);
 function updateCountdown(){let n=Math.max(0,target-Date.now());const d=Math.floor(n/86400000),h=Math.floor(n/3600000)%24,m=Math.floor(n/60000)%60,s=Math.floor(n/1000)%60;document.getElementById('days').textContent=String(d).padStart(3,'0');document.getElementById('hours').textContent=String(h).padStart(2,'0');document.getElementById('minutes').textContent=String(m).padStart(2,'0');document.getElementById('seconds').textContent=String(s).padStart(2,'0')}
 updateCountdown();setInterval(updateCountdown,1000);
-document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','pulling','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},1800);setTimeout(()=>screen.classList.add('closed'),3000);return}setTimeout(()=>{stage.classList.add('extracting');},3500);setTimeout(()=>{stage.classList.add('pulling');button.textContent='Письмо медленно выходит…';if(hint)hint.textContent='11 сентября 2027'},3650);setTimeout(()=>{stage.classList.add('revealed');button.textContent='Приглашение для вас'},12700);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},15800);setTimeout(()=>screen.classList.add('closed'),17200)});
+document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','pulling','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},1800);setTimeout(()=>screen.classList.add('closed'),3000);return}setTimeout(()=>{stage.classList.add('extracting');},3600);setTimeout(()=>{stage.classList.add('pulling');button.textContent='Письмо медленно выходит…';if(hint)hint.textContent='11 сентября 2027'},3900);setTimeout(()=>{stage.classList.add('revealed');button.textContent='Приглашение для вас'},14900);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},17700);setTimeout(()=>screen.classList.add('closed'),19000)});
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
 const lightbox=document.getElementById('lightbox'),lightboxImage=document.getElementById('lightboxImage');
