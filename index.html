@@ -510,3 +510,6 @@ document.getElementById('wishForm').onsubmit=async e=>{e.preventDefault();const 
 loadPublicContent();
 </script>
 </body></html>
+/* Keep the invitation hidden until the envelope flap has fully opened. */
+#envelopeStage .invitation-paper{visibility:hidden!important;opacity:0!important}
+#envelopeStage.extracting .invitation-paper{visibility:visible!important;opacity:1!important;transition:opacity .45s ease!important}
