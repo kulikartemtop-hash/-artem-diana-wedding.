@@ -348,7 +348,7 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
  transform:translate3d(0,0,0) scale(.985)!important;
 }
 #envelopeStage.pulling .invitation-paper{
- animation:paperRevealSlow 11s cubic-bezier(.42,.04,.18,1) forwards!important;
+ animation:paperRevealSlow 8s cubic-bezier(.42,.04,.18,1) forwards!important;
 }
 @keyframes paperRevealSlow{
  0%{clip-path:inset(0 0 86% 0);transform:translate3d(0,0,0) scale(.985);filter:drop-shadow(0 2px 3px #0004)}
@@ -393,7 +393,8 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
  #envelopeStage.revealed .invitation-paper{transform:translate3d(0,-157px,18px) scale(1.005)!important}
 }
 @media(prefers-reduced-motion:reduce){
- #envelopeStage.pulling .invitation-paper{animation:none!important;clip-path:inset(0)!important;transform:translate3d(0,-170px,0)!important}
+ /* Keep the essential envelope sequence; only decorative motion is reduced. */
+ #envelopeStage.pulling .invitation-paper{animation:paperRevealSlow 8s linear forwards!important}
 }
 </style>
 </head>
@@ -461,7 +462,7 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 const target=new Date(2027,8,11,14,0,0);
 function updateCountdown(){let n=Math.max(0,target-Date.now());const d=Math.floor(n/86400000),h=Math.floor(n/3600000)%24,m=Math.floor(n/60000)%60,s=Math.floor(n/1000)%60;document.getElementById('days').textContent=String(d).padStart(3,'0');document.getElementById('hours').textContent=String(h).padStart(2,'0');document.getElementById('minutes').textContent=String(m).padStart(2,'0');document.getElementById('seconds').textContent=String(s).padStart(2,'0')}
 updateCountdown();setInterval(updateCountdown,1000);
-document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','pulling','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},1800);setTimeout(()=>screen.classList.add('closed'),3000);return}setTimeout(()=>{stage.classList.add('extracting');},3600);setTimeout(()=>{stage.classList.add('pulling');button.textContent='Письмо медленно выходит…';if(hint)hint.textContent='11 сентября 2027'},3900);setTimeout(()=>{stage.classList.add('revealed');button.textContent='Приглашение для вас'},14900);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},17700);setTimeout(()=>screen.classList.add('closed'),19000)});
+document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const flap=stage.querySelector('.envelope-flap');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');/* Flap transition is 3.4s; letter starts exactly 0.5s after it finishes. */setTimeout(()=>{stage.classList.add('extracting')},3400);setTimeout(()=>{stage.classList.add('pulling');button.textContent='Письмо медленно выходит…';if(hint)hint.textContent='11 сентября 2027'},3900);setTimeout(()=>{stage.classList.add('revealed');button.textContent='Приглашение для вас'},11900);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},13700);setTimeout(()=>screen.classList.add('closed'),15100)});const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','pulling','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},1800);setTimeout(()=>screen.classList.add('closed'),3000);return}setTimeout(()=>{stage.classList.add('extracting');},3600);setTimeout(()=>{stage.classList.add('pulling');button.textContent='Письмо медленно выходит…';if(hint)hint.textContent='11 сентября 2027'},3900);setTimeout(()=>{stage.classList.add('revealed');button.textContent='Приглашение для вас'},14900);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},17700);setTimeout(()=>screen.classList.add('closed'),19000)});
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
 const lightbox=document.getElementById('lightbox'),lightboxImage=document.getElementById('lightboxImage');
