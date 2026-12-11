@@ -27,6 +27,13 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}.reveal.visible{opacity:1;transform:none}.spark{display:inline-block;animation:twinkle 3s ease-in-out infinite}@keyframes twinkle{50%{opacity:.4;transform:scale(.85)}}
 @media(max-width:720px){.section{padding:76px 0}.wrap{width:min(100% - 30px,1120px)}.cards{grid-template-columns:1fr}.venue,.dress{grid-template-columns:1fr}.photo{min-height:240px}.venuebox{padding:28px}.gallery{grid-template-columns:1fr 1fr;grid-auto-rows:155px;gap:8px}.gallery .tall{grid-row:span 2}.fields{grid-template-columns:1fr}.full{grid-column:auto}.wishes{grid-template-columns:1fr}.event{grid-template-columns:minmax(0,1fr) 74px;gap:10px}.event .desc h3{font-size:27px}.event .desc p{font-size:12px}.event .time{font-size:21px}.count{gap:5px}.unit{padding:17px 2px}.unit span{font-size:7px}.navin{gap:11px;padding:13px 5px}.nav a{font-size:8px}.intro-frame{min-height:500px}.counter-card{padding:28px 14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Fix: keep the initials on one line inside the wax-seal circle on narrow screens */
+.seal{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-size:32px;line-height:1;flex-shrink:0}
+.seal span{display:inline-block;white-space:nowrap;position:relative;z-index:1}
+.seal .amp{font-size:.78em}
+.intro-names{max-width:100%;white-space:nowrap;font-size:clamp(38px,8.4vw,68px);letter-spacing:-.035em}
+@media(max-width:380px){.intro-frame{padding:34px 14px}.seal{width:96px;height:96px;font-size:29px}.intro-names{font-size:clamp(34px,8.2vw,42px)}}
 </style>
 </head>
 <body class="locked">
@@ -34,7 +41,7 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 <div id="introScreen" aria-label="Открыть свадебное приглашение">
  <div class="intro-frame">
   <div class="eyebrow">Вы получили приглашение</div>
-  <div class="seal">А <span class="amp">&</span> Д</div>
+  <div class="seal"><span>А</span><span class="amp">&</span><span>Д</span></div>
   <div class="intro-names">Артём <span class="amp">&</span> Диана</div>
   <div class="intro-date">11 · СЕНТЯБРЯ · 2027</div>
   <button class="open-btn" id="openInvite">Открыть приглашение <span>✧</span></button>
