@@ -421,6 +421,10 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
   transition:transform 3.4s cubic-bezier(.42,0,.18,1)!important;
  }
 }
+
+/* Hide the paper behind the envelope until the flap has finished opening. */
+#envelopeStage:not(.extracting) .invitation-paper{clip-path:inset(0 0 100% 0)!important;visibility:hidden!important;opacity:0!important}
+#envelopeStage.extracting .invitation-paper{visibility:visible!important;opacity:1!important}
 </style>
 </head>
 <body class="locked">
@@ -510,6 +514,3 @@ document.getElementById('wishForm').onsubmit=async e=>{e.preventDefault();const 
 loadPublicContent();
 </script>
 </body></html>
-/* Keep the invitation hidden until the envelope flap has fully opened. */
-#envelopeStage .invitation-paper{visibility:hidden!important;opacity:0!important}
-#envelopeStage.extracting .invitation-paper{visibility:visible!important;opacity:1!important;transition:opacity .45s ease!important}
