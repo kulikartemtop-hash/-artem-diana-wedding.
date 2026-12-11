@@ -81,6 +81,30 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 @media(max-width:600px){.intro-frame{min-height:610px;padding:30px 12px;width:100%}.envelope-stage{height:310px;margin:20px auto 6px;width:min(390px,92vw)}.envelope-back,.envelope-pocket{top:59px;height:205px}.envelope-flap{top:59px;height:108px}.invitation-paper{top:47px;height:218px}.paper-names{font-size:clamp(24px,6.4vw,31px)}.paper-monogram{font-size:27px}.paper-date{font-size:9px;letter-spacing:.16em}.paper-caption{font-size:13px}.envelope-seal{width:60px;height:60px}#envelopeStage.extracting .invitation-paper{transform:translate3d(0,-188px,70px) rotateX(2deg) scale(1)}#envelopeStage.revealed .invitation-paper{transform:translate3d(0,-198px,82px) scale(1.01)}}
 @media(max-width:360px){.intro-frame{min-height:580px;padding:26px 8px}.envelope-stage{width:94vw;height:290px}.envelope-back,.envelope-pocket{top:53px;height:190px}.envelope-flap{top:53px;height:100px}.invitation-paper{height:202px;top:42px}.paper-names{font-size:23px}.paper-date{font-size:8px;letter-spacing:.13em}.paper-caption{font-size:12px}#envelopeStage.extracting .invitation-paper{transform:translate3d(0,-176px,65px) scale(1)}#envelopeStage.revealed .invitation-paper{transform:translate3d(0,-185px,75px) scale(1.01)}}
 @media(prefers-reduced-motion:reduce){.invitation-paper,.envelope-flap,.envelope-seal,.envelope-glow,#introScreen.leaving{transition-duration:.01ms!important}}
+
+/* Refined fit: hide the paper edges inside the pocket before extraction */
+.envelope-back{overflow:hidden}
+.invitation-paper{top:60px;height:218px;z-index:3;transition:transform 2.65s cubic-bezier(.16,.78,.18,1),filter 1.8s ease}
+.envelope-pocket{overflow:hidden}
+.envelope-front{background:linear-gradient(145deg,#493720 0%,#302315 42%,#17120c 100%);box-shadow:inset 0 1px 0 #e2c58a66,inset 0 -2px 8px #0009}
+.envelope-front:after{background:linear-gradient(115deg,#ffffff0d,transparent 42%,#0007),linear-gradient(0deg,#0005,transparent 55%)}
+.envelope-fold-left{background:linear-gradient(135deg,#79603a 0%,#4a3821 48%,#21180e 100%);filter:drop-shadow(1px 0 2px #0008)}
+.envelope-fold-right{background:linear-gradient(225deg,#80633b 0%,#49361f 48%,#1c150d 100%);filter:drop-shadow(-1px 0 2px #0008)}
+.envelope-bottom-fold{background:linear-gradient(0deg,#120e09 0%,#241a10 48%,#4a3821 100%);filter:drop-shadow(0 -1px 2px #d0ad6b55)}
+.envelope-flap{transition:transform 1.85s cubic-bezier(.22,.72,.18,1)}
+.envelope-flap:before{background:linear-gradient(155deg,#947448 0%,#624a2a 48%,#352617 100%);box-shadow:inset 0 1px 0 #f0d9a066}
+#envelopeStage.extracting .invitation-paper{transform:translate3d(0,-222px,78px) rotateX(1deg) scale(1);filter:drop-shadow(0 17px 16px #0007)}
+#envelopeStage.revealed .invitation-paper{transform:translate3d(0,-230px,92px) rotateX(0deg) scale(1.015)}
+@media(max-width:600px){
+ .invitation-paper{top:57px;height:205px}
+ #envelopeStage.extracting .invitation-paper{transform:translate3d(0,-212px,72px) rotateX(1deg) scale(1)}
+ #envelopeStage.revealed .invitation-paper{transform:translate3d(0,-220px,84px) scale(1.01)}
+}
+@media(max-width:360px){
+ .invitation-paper{top:55px;height:188px}
+ #envelopeStage.extracting .invitation-paper{transform:translate3d(0,-196px,66px) scale(1)}
+ #envelopeStage.revealed .invitation-paper{transform:translate3d(0,-203px,76px) scale(1.01)}
+}
 </style>
 </head>
 <body class="locked">
@@ -147,7 +171,7 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 const target=new Date(2027,8,11,14,0,0);
 function updateCountdown(){let n=Math.max(0,target-Date.now());const d=Math.floor(n/86400000),h=Math.floor(n/3600000)%24,m=Math.floor(n/60000)%60,s=Math.floor(n/1000)%60;document.getElementById('days').textContent=String(d).padStart(3,'0');document.getElementById('hours').textContent=String(h).padStart(2,'0');document.getElementById('minutes').textContent=String(m).padStart(2,'0');document.getElementById('seconds').textContent=String(s).padStart(2,'0')}
 updateCountdown();setInterval(updateCountdown,1000);
-document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},900);setTimeout(()=>screen.classList.add('closed'),2100);return}setTimeout(()=>{button.textContent='Приглашение для вас';stage.classList.add('extracting');if(hint)hint.textContent='11 сентября 2027'},1050);setTimeout(()=>stage.classList.add('revealed'),3300);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},5100);setTimeout(()=>screen.classList.add('closed'),6300)});
+document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},1100);setTimeout(()=>screen.classList.add('closed'),2300);return}setTimeout(()=>{button.textContent='Приглашение для вас';stage.classList.add('extracting');if(hint)hint.textContent='11 сентября 2027'},1500);setTimeout(()=>stage.classList.add('revealed'),4200);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},6800);setTimeout(()=>screen.classList.add('closed'),8000)});
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
 const lightbox=document.getElementById('lightbox'),lightboxImage=document.getElementById('lightboxImage');
