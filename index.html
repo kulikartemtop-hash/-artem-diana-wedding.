@@ -105,6 +105,48 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
  #envelopeStage.extracting .invitation-paper{transform:translate3d(0,-196px,66px) scale(1)}
  #envelopeStage.revealed .invitation-paper{transform:translate3d(0,-203px,76px) scale(1.01)}
 }
+
+/* Pocket mechanics v2: paper is masked by the envelope, then pulled through its mouth */
+.envelope-pocket{overflow:visible;transition:z-index 0s linear}
+.invitation-paper{z-index:3;clip-path:inset(0 0 0 0);transform:translate3d(0,0,0) scale(.985);transition:none}
+.envelope-flap{transform-origin:50% 0%;transform:rotateX(0deg);transition:transform 1.75s cubic-bezier(.3,.02,.18,1),z-index 0s 0s}
+#envelopeStage.opening .envelope-flap{transform:rotateX(178deg);z-index:4}
+#envelopeStage.extracting .envelope-pocket{z-index:2}
+#envelopeStage.extracting .invitation-paper{z-index:7;clip-path:inset(0 0 78% 0);transform:translate3d(0,0,0) scale(1);filter:drop-shadow(0 5px 7px #0006)}
+#envelopeStage.pulling .invitation-paper{animation:paperEmerges 3.15s cubic-bezier(.22,.68,.16,1) forwards}
+@keyframes paperEmerges{
+  0%{clip-path:inset(0 0 78% 0);transform:translate3d(0,0,0) rotateX(5deg) scale(.99);filter:drop-shadow(0 4px 5px #0005)}
+  18%{clip-path:inset(0 0 67% 0);transform:translate3d(0,-24px,12px) rotateX(4deg) scale(.995)}
+  42%{clip-path:inset(0 0 43% 0);transform:translate3d(0,-82px,34px) rotateX(3deg) scale(1)}
+  68%{clip-path:inset(0 0 17% 0);transform:translate3d(0,-151px,58px) rotateX(2deg) scale(1)}
+  88%{clip-path:inset(0 0 0 0);transform:translate3d(0,-205px,78px) rotateX(1deg) scale(1)}
+  100%{clip-path:inset(0 0 0 0);transform:translate3d(0,-218px,88px) rotateX(0deg) scale(1.01);filter:drop-shadow(0 18px 16px #0007)}
+}
+#envelopeStage.revealed .invitation-paper{z-index:7;clip-path:inset(0 0 0 0);transform:translate3d(0,-218px,88px) scale(1.01);filter:drop-shadow(0 18px 16px #0007)}
+@media(max-width:600px){
+ @keyframes paperEmerges{
+  0%{clip-path:inset(0 0 78% 0);transform:translate3d(0,0,0) rotateX(5deg) scale(.99)}
+  18%{clip-path:inset(0 0 67% 0);transform:translate3d(0,-22px,10px) rotateX(4deg)}
+  42%{clip-path:inset(0 0 43% 0);transform:translate3d(0,-76px,30px) rotateX(3deg)}
+  68%{clip-path:inset(0 0 17% 0);transform:translate3d(0,-140px,52px) rotateX(2deg)}
+  88%{clip-path:inset(0 0 0 0);transform:translate3d(0,-194px,70px) rotateX(1deg)}
+  100%{clip-path:inset(0 0 0 0);transform:translate3d(0,-205px,80px) scale(1.01)}
+ }
+ #envelopeStage.revealed .invitation-paper{transform:translate3d(0,-205px,80px) scale(1.01)}
+}
+@media(max-width:360px){
+ @keyframes paperEmerges{
+  0%{clip-path:inset(0 0 78% 0);transform:translate3d(0,0,0) rotateX(5deg) scale(.99)}
+  20%{clip-path:inset(0 0 66% 0);transform:translate3d(0,-20px,9px)}
+  45%{clip-path:inset(0 0 40% 0);transform:translate3d(0,-68px,27px)}
+  72%{clip-path:inset(0 0 12% 0);transform:translate3d(0,-132px,48px)}
+  100%{clip-path:inset(0 0 0 0);transform:translate3d(0,-190px,70px) scale(1.01)}
+ }
+ #envelopeStage.revealed .invitation-paper{transform:translate3d(0,-190px,70px) scale(1.01)}
+}
+@media(prefers-reduced-motion:reduce){
+ #envelopeStage.pulling .invitation-paper{animation:none;clip-path:inset(0);transform:translate3d(0,-205px,0)}
+}
 </style>
 </head>
 <body class="locked">
@@ -171,7 +213,7 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
 const target=new Date(2027,8,11,14,0,0);
 function updateCountdown(){let n=Math.max(0,target-Date.now());const d=Math.floor(n/86400000),h=Math.floor(n/3600000)%24,m=Math.floor(n/60000)%60,s=Math.floor(n/1000)%60;document.getElementById('days').textContent=String(d).padStart(3,'0');document.getElementById('hours').textContent=String(h).padStart(2,'0');document.getElementById('minutes').textContent=String(m).padStart(2,'0');document.getElementById('seconds').textContent=String(s).padStart(2,'0')}
 updateCountdown();setInterval(updateCountdown,1000);
-document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},1100);setTimeout(()=>screen.classList.add('closed'),2300);return}setTimeout(()=>{button.textContent='Приглашение для вас';stage.classList.add('extracting');if(hint)hint.textContent='11 сентября 2027'},1500);setTimeout(()=>stage.classList.add('revealed'),4200);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},6800);setTimeout(()=>screen.classList.add('closed'),8000)});
+document.getElementById('openInvite').addEventListener('click',()=>{const screen=document.getElementById('introScreen');const stage=document.getElementById('envelopeStage');const button=document.getElementById('openInvite');const hint=document.querySelector('.intro-hint');if(button.disabled)return;button.disabled=true;const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;button.textContent='Печать раскрывается…';if(hint)hint.textContent='С любовью, Артём и Диана';stage.classList.add('opening');if(reduced){stage.classList.add('extracting','pulling','revealed');button.textContent='Приглашение для вас';setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},1600);setTimeout(()=>screen.classList.add('closed'),2800);return}setTimeout(()=>{stage.classList.add('extracting');button.textContent='Приглашение для вас';if(hint)hint.textContent='11 сентября 2027'},1550);setTimeout(()=>stage.classList.add('pulling'),1750);setTimeout(()=>stage.classList.add('revealed'),5000);setTimeout(()=>{screen.classList.add('leaving');document.body.classList.remove('locked')},8200);setTimeout(()=>screen.classList.add('closed'),9500)});
 const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');revealObserver.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
 const lightbox=document.getElementById('lightbox'),lightboxImage=document.getElementById('lightboxImage');
