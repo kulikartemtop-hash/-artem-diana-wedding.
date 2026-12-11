@@ -396,6 +396,31 @@ footer{text-align:center;padding:75px 20px 95px}footer strong{font:300 52px var(
  /* Keep the essential envelope sequence; only decorative motion is reduced. */
  #envelopeStage.pulling .invitation-paper{animation:paperRevealSlow 8s linear forwards!important}
 }
+
+/* Restore the envelope flap transition after all legacy/reduced-motion overrides */
+#envelopeStage .envelope-flap{
+ transform:rotateX(0deg)!important;
+ transform-origin:50% 0%!important;
+ transform-style:preserve-3d!important;
+ backface-visibility:visible!important;
+ transition:transform 3.4s cubic-bezier(.42,0,.18,1)!important;
+ will-change:transform;
+}
+#envelopeStage.opening .envelope-flap{
+ transform:rotateX(180deg)!important;
+}
+#envelopeStage .envelope-seal{
+ transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)!important;
+}
+#envelopeStage.opening .envelope-seal{
+ opacity:0!important;
+ transform:translate(-50%,-50%) scale(1.55) rotate(18deg)!important;
+}
+@media(prefers-reduced-motion:reduce){
+ #envelopeStage .envelope-flap{
+  transition:transform 3.4s cubic-bezier(.42,0,.18,1)!important;
+ }
+}
 </style>
 </head>
 <body class="locked">
