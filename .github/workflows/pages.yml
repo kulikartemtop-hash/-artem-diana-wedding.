@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -19,17 +19,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Restore uploaded wedding site
-        run: |
-          cat site_payload/part-*.b64 | base64 --decode | node -e "const fs=require('fs');const z=require('zlib');fs.writeFileSync('index.html',z.brotliDecompressSync(fs.readFileSync(0)))"
-          rm -rf site_payload
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html site_payload
-          git commit -m "Replace wedding site with uploaded ivory invitation"
-          git push origin HEAD:main
-          mkdir -p _site
-          cp index.html _site/index.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
@@ -37,7 +26,7 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v4
         with:
-          path: _site
+          path: .
 
   deploy:
     needs: build
