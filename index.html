@@ -14,7 +14,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://images.unsplash.com">
-<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Forum&family=Great+Vibes&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2200&q=80">
 <style>
@@ -456,8 +455,27 @@ body.menu-open .mobile-menu .kicker{opacity:1}
   .wish{padding:24px 20px 18px}
 }
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html:not([data-motion="full"]) *,html:not([data-motion="full"]) *::before,html:not([data-motion="full"]) *::after{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important
+  }
 }
+.motion-option{display:inline-block;margin-top:12px;padding:8px 10px;color:var(--ink-2);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:500 13px/1.35 var(--sans)}
+.motion-option[hidden]{display:none}
+@keyframes soft-open{to{opacity:0}}
+@keyframes soft-ribbon-left{to{opacity:0;translate:-90% 0}}
+@keyframes soft-ribbon-right{to{opacity:0;translate:90% 0}}
+@keyframes soft-reveal{from{opacity:0;translate:var(--reveal-x,0) var(--reveal-y,44px);scale:var(--reveal-scale,1)}}
+.intro.fallback-open{animation:soft-open 1.12s var(--ease) both}
+.fallback-open .intro-ribbon.l{animation:soft-ribbon-left .9s var(--ease) both}
+.fallback-open .intro-ribbon.r{animation:soft-ribbon-right .9s var(--ease) both}
+.js-reveal-fallback .fallback-reveal{animation:soft-reveal 1.05s var(--ease) both}
+.js-motion-fallback [data-reveal="left"]{--reveal-x:-52px;--reveal-y:0px}
+.js-motion-fallback [data-reveal="right"]{--reveal-x:52px;--reveal-y:0px}
+.js-motion-fallback [data-reveal="zoom"]{--reveal-y:0px;--reveal-scale:.93}
+.js-motion-fallback [data-reveal="fade"]{--reveal-y:0px}
+.js-motion-fallback #marquee{animation:fallback-marquee 42s linear infinite}
+@keyframes fallback-marquee{to{transform:translateX(-50%)}}
+
 
 /* Original black-and-gold invitation palette; the reference's opening card stays ivory. */
 body{background:#080807;color:#f4eee4}
@@ -550,6 +568,7 @@ main .field input::placeholder,main .field textarea::placeholder{color:#bfb09a}
     <div class="intro-bottom" id="introBottom">
       <p class="intro-hint">Коснитесь печати, чтобы открыть</p>
       <p class="intro-date">11 · 09 · 2027</p>
+      <button class="motion-option" id="motionOption" type="button" hidden>Включить анимации</button>
     </div>
   </div>
 </div>
@@ -844,15 +863,29 @@ main .field input::placeholder,main .field textarea::placeholder{color:#bfb09a}
 </button>
 
 <!-- Popular Luxury Animation Stack: GSAP 3 + ScrollTrigger + Lenis Smooth Scroll -->
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script src="./assets/motion/gsap-3.12.7.min.js"></script>
+<script src="./assets/motion/ScrollTrigger-3.12.7.min.js"></script>
+<script src="./assets/motion/lenis-1.1.20.min.js"></script>
 <script>
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionUrl = new URL(location.href);
+const forceFullMotion = motionUrl.searchParams.get('motion') === 'full';
+const reduce = prefersReduced && !forceFullMotion;
+if (forceFullMotion) document.documentElement.dataset.motion = 'full';
+const motionOption = $('#motionOption');
+if (prefersReduced || forceFullMotion) {
+  motionOption.hidden = false;
+  motionOption.textContent = forceFullMotion ? 'Использовать настройки телефона' : 'Включить анимации';
+  motionOption.addEventListener('click', () => {
+    if (forceFullMotion) motionUrl.searchParams.delete('motion');
+    else motionUrl.searchParams.set('motion', 'full');
+    location.replace(motionUrl.href);
+  });
+}
 const finePointer = matchMedia('(pointer: fine)').matches;
 const hasGSAP = typeof window.gsap !== 'undefined';
 const hasST = hasGSAP && typeof window.ScrollTrigger !== 'undefined';
@@ -1056,7 +1089,11 @@ function openInvite() {
     $('#heroFrame').style.opacity = '1';
     $('#nav').style.cssText = 'transform:none;opacity:1';
     $('#music').style.cssText = 'opacity:1;transform:none';
-    finishOpen();
+    if (reduce) finishOpen();
+    else {
+      intro.classList.add('fallback-open');
+      setTimeout(finishOpen, 1140);
+    }
     return;
   }
 
@@ -1118,7 +1155,10 @@ function openInvite() {
 sealBtn.addEventListener('click', openInvite);
 setTimeout(() => sealBtn.focus({ preventScroll: true }), 260);
 document.addEventListener('keydown', e => {
-  if (!opened && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openInvite(); }
+  if (opened || (e.key !== 'Enter' && e.key !== ' ')) return;
+  if (e.target.closest?.('button, a, input, textarea, select')) return;
+  e.preventDefault();
+  openInvite();
 });
 
 /* ---------- Nav & Mobile Menu ---------- */
@@ -1175,6 +1215,18 @@ function setupScrollAnimations() {
     const h = $('#calHeart'); if (h) h.style.strokeDashoffset = '0';
     $$('.t-item').forEach(it => it.classList.add('lit'));
     $('#tFill').style.transform = 'scaleY(1)';
+    if (!reduce && 'IntersectionObserver' in window) {
+      if (!hasGSAP) body.classList.add('js-motion-fallback');
+      const revealObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('fallback-reveal');
+          revealObserver.unobserve(entry.target);
+        }
+      }, { rootMargin: '0px 0px -14% 0px' });
+      body.classList.add('js-reveal-fallback');
+      $$('[data-reveal], #detailCards .card').forEach(el => revealObserver.observe(el));
+    }
     return;
   }
 
