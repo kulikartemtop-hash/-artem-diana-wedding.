@@ -66,16 +66,16 @@ button{font:inherit;color:inherit}
 
 /* Main ivory cotton-paper veil — reveals via wide, cloud-soft feathered radial mask (zero corners!) */
 .intro-veil{
-  --r:0vmax;
+  --r:-16vmax;
   position:absolute;inset:-4%;z-index:2;
   background:
     radial-gradient(ellipse 75% 65% at 50% 50%,#fffcf6 0%,#f5ecdc 46%,#e5d5b9 86%,#dac4a0 100%);
   -webkit-mask-image:radial-gradient(ellipse 106% 100% at 50% 50%,transparent calc(var(--r) - 26vmax),rgba(0,0,0,.12) calc(var(--r) - 16vmax),rgba(0,0,0,.48) calc(var(--r) - 6vmax),rgba(0,0,0,.86) calc(var(--r) + 4vmax),#000 calc(var(--r) + 16vmax));
   mask-image:radial-gradient(ellipse 106% 100% at 50% 50%,transparent calc(var(--r) - 26vmax),rgba(0,0,0,.12) calc(var(--r) - 16vmax),rgba(0,0,0,.48) calc(var(--r) - 6vmax),rgba(0,0,0,.86) calc(var(--r) + 4vmax),#000 calc(var(--r) + 16vmax));
-  will-change:mask-image,-webkit-mask-image,opacity;
+  /* Avoid allocating a permanent extra layer for the mask. */
 }
 .intro-veil::before{
-  content:"";position:absolute;inset:0;opacity:.34;mix-blend-mode:multiply;pointer-events:none;
+  content:"";position:absolute;inset:0;opacity:.24;pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.58' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .44 0 0 0 0 .28 0 0 0 .34 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
 }
 .intro-veil::after{
@@ -171,8 +171,8 @@ button{font:inherit;color:inherit}
 .burger span:nth-child(1){top:17px}.burger span:nth-child(2){top:26px;left:18px}
 body.menu-open .burger span:nth-child(1){transform:translateY(4.5px) rotate(45deg)}
 body.menu-open .burger span:nth-child(2){left:10px;transform:translateY(-4.5px) rotate(-45deg)}
-.mobile-menu{position:fixed;inset:0;z-index:55;background:var(--ivory);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;clip-path:circle(0% at calc(100% - 44px) 44px);transition:clip-path .85s var(--ease-io);visibility:hidden}
-body.menu-open .mobile-menu{clip-path:circle(150% at calc(100% - 44px) 44px);visibility:visible}
+.mobile-menu{position:fixed;inset:0;z-index:55;background:var(--ivory);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;clip-path:circle(0% at calc(100% - 44px) 44px);transition:clip-path .85s var(--ease-io),visibility 0s linear .85s;visibility:hidden;pointer-events:none}
+body.menu-open .mobile-menu{clip-path:circle(150% at calc(100% - 44px) 44px);visibility:visible;pointer-events:auto;transition-delay:0s}
 body.menu-open .nav{color:var(--ink);background:transparent;box-shadow:none}
 .mobile-menu a{font:300 clamp(34px,9vw,52px)/1.25 var(--serif);opacity:0;transform:translateY(20px);transition:opacity .55s,transform .55s var(--ease)}
 .mobile-menu a em{font:400 .85em var(--script);color:var(--gold)}
@@ -454,6 +454,18 @@ body.menu-open .mobile-menu .kicker{opacity:1}
   .guest-stat{gap:18px}
   .wish{padding:24px 20px 18px}
 }
+/* Keep the lighting change on touch screens without animating blur on large layers. */
+.hero-shade{position:absolute;inset:0;background:#110d08;opacity:0;pointer-events:none}
+@media (pointer:coarse), (max-width:720px){
+  .intro-silk,.intro-halo{filter:none}
+  .intro-silk{
+    -webkit-mask-image:radial-gradient(ellipse 52% 55% at center,#000 35%,transparent 100%);
+    mask-image:radial-gradient(ellipse 52% 55% at center,#000 35%,transparent 100%);
+  }
+  .hero-media img{filter:brightness(.68) saturate(.88) contrast(1.04);will-change:transform}
+  .hero-shade{opacity:.23}
+  .nav.scrolled,.venue-card{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
 @media (prefers-reduced-motion:reduce){
   html:not([data-motion="full"]) *,html:not([data-motion="full"]) *::before,html:not([data-motion="full"]) *::after{
     animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important
@@ -591,7 +603,7 @@ main .field input::placeholder,main .field textarea::placeholder{color:#bfb09a}
     <button class="burger" id="burger" aria-controls="mobileMenu" type="button" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
   </div>
 </nav>
-<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true" inert>
   <a href="#invite" style="--i:0">Приглашение</a>
   <a href="#date" style="--i:1">Дата</a>
   <a href="#schedule" style="--i:2">Программа</a>
@@ -604,7 +616,7 @@ main .field input::placeholder,main .field textarea::placeholder{color:#bfb09a}
 
 <!-- ============ HERO ============ -->
 <header class="hero" id="top" tabindex="-1">
-  <div class="hero-media" id="heroMedia"><img id="heroImg" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2200&q=80" alt="" fetchpriority="high"></div>
+  <div class="hero-media" id="heroMedia"><img id="heroImg" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2200&q=80" alt="" fetchpriority="high"><div class="hero-shade" id="heroShade" aria-hidden="true"></div></div>
   <canvas id="dust" aria-hidden="true"></canvas>
   <div class="hero-frame" id="heroFrame" aria-hidden="true"></div>
   <div class="hero-content" id="heroContent">
@@ -887,6 +899,8 @@ if (prefersReduced || forceFullMotion) {
   });
 }
 const finePointer = matchMedia('(pointer: fine)').matches;
+const lightCompositing = matchMedia('(pointer: coarse), (max-width: 720px)').matches;
+const motionBlur = n => lightCompositing ? 'none' : `blur(${n}px)`;
 const hasGSAP = typeof window.gsap !== 'undefined';
 const hasST = hasGSAP && typeof window.ScrollTrigger !== 'undefined';
 if (hasST) gsap.registerPlugin(ScrollTrigger);
@@ -932,11 +946,11 @@ const introCanvas = $('#introCanvas');
 let burstSparks = () => {};
 (() => {
   if (!introCanvas || reduce) return;
-  const cx = introCanvas.getContext('2d');
+  const cx = introCanvas.getContext('2d'); if (!cx) return;
   let W, H, raf, active = true;
   let amb = [], sparks = [];
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, lightCompositing ? 1.35 : 2);
     W = introCanvas.clientWidth; H = introCanvas.clientHeight;
     introCanvas.width = W * dpr; introCanvas.height = H * dpr;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -985,7 +999,7 @@ let burstSparks = () => {};
     raf = requestAnimationFrame(draw);
   }
   resize(); addEventListener('resize', resize); draw();
-  introCanvas._stop = () => { active = false; cancelAnimationFrame(raf); };
+  introCanvas._stop = () => { active = false; cancelAnimationFrame(raf); removeEventListener('resize', resize); };
 })();
 
 /* ---------- Intro Idle Animations + Feathered GSAP Reveal ---------- */
@@ -999,8 +1013,8 @@ let opened = false;
 
 /* Prepare hero initial hidden state for GSAP choreographed entrance */
 if (hasGSAP && !reduce) {
-  gsap.set(heroChars, { opacity: 0, y: 46, rotateX: -32, filter: 'blur(9px)' });
-  gsap.set('#heroAmp', { opacity: 0, scale: .72, filter: 'blur(10px)' });
+  gsap.set(heroChars, { opacity: 0, y: 46, rotateX: -32, filter: motionBlur(9) });
+  gsap.set('#heroAmp', { opacity: 0, scale: .72, filter: motionBlur(10) });
   gsap.set(heroStaggers, { opacity: 0, y: 22 });
   gsap.set('.hero-date .h-line', { scaleX: 0 });
   gsap.set('#scrollCue', { opacity: 0, y: 16 });
@@ -1035,7 +1049,7 @@ if (hasGSAP && !reduce) {
         qx(dx * .16); qy(dy * .16); qrx(dx * .07); qry(-dy * .07);
       } else { qx(0); qy(0); qrx(0); qry(0); }
     });
-    intro.addEventListener('mouseleave', () => { qx(0); qy(0); qrx(0); qry(0); });
+    intro.addEventListener('mouseleave', () => { if (!opened) { qx(0); qy(0); qrx(0); qry(0); } });
   }
 }
 
@@ -1064,6 +1078,7 @@ function finishOpen() {
   intro.classList.add('gone');
   body.classList.remove('locked');
   body.classList.add('opened');
+  document.dispatchEvent(new Event('invitationopened'));
   $('#top').focus({ preventScroll: true });
   $('#music').classList.add('ready');
   initLenis();
@@ -1087,6 +1102,7 @@ function openInvite() {
   if (!hasGSAP || reduce) {
     $('#heroImg').style.cssText = 'transform:scale(1.03);filter:brightness(.68) saturate(.88) contrast(1.04)';
     $('#heroFrame').style.opacity = '1';
+    $('#heroShade').style.opacity = '0';
     $('#nav').style.cssText = 'transform:none;opacity:1';
     $('#music').style.cssText = 'opacity:1;transform:none';
     if (reduce) finishOpen();
@@ -1098,24 +1114,26 @@ function openInvite() {
   }
 
   /* Master GSAP Choreographed Opening with Wide Feathered Soft-Edge Reveal */
-  const maskState = { r: 0 };
+  const maskState = { r: -16 };
   let done = false;
   const finishOnce = () => { if (!done) { done = true; finishOpen(); } };
-  const tl = gsap.timeline({ onComplete: finishOnce });
+  // A fast tap can interrupt the idle entrance: hand the current frame to one timeline.
+  gsap.killTweensOf('#introTop, #introBottom, #introFrame, #sealWrap, #sealBtn, #waxSeal');
+  const tl = gsap.timeline({ onComplete: finishOnce, defaults: { overwrite: 'auto' } });
 
   tl
     /* 1. Tactile wax press, golden light bloom & dissolve */
     .to('#sealBtn', { scale: .9, duration: .16, ease: 'power2.in' }, 0)
-    .to('#sealWrap', { scale: 1.32, opacity: 0, filter: 'blur(14px)', duration: .72, ease: 'power3.out' }, .16)
+    .to('#sealWrap', { scale: 1.32, opacity: 0, filter: motionBlur(14), duration: .72, ease: 'power3.out' }, .16)
     .to('#introHalo', { opacity: .82, scale: 1.35, duration: .7, ease: 'power2.out' }, .1)
     .to('#introHalo', { opacity: 0, scale: 2.9, duration: 1.35, ease: 'power2.inOut' }, .72)
 
     /* 2. Typography, soft frame & feathered ribbon part gracefully */
-    .to('#introTop', { y: -44, opacity: 0, filter: 'blur(10px)', duration: .68, ease: 'power2.inOut' }, .08)
-    .to('#introBottom', { y: 44, opacity: 0, filter: 'blur(10px)', duration: .68, ease: 'power2.inOut' }, .08)
-    .to('#introFrame', { scale: 1.06, opacity: 0, filter: 'blur(8px)', duration: .75, ease: 'power2.inOut' }, .12)
-    .to('#ribbonL', { xPercent: -95, opacity: 0, filter: 'blur(10px)', duration: 1.05, ease: 'power3.inOut' }, .16)
-    .to('#ribbonR', { xPercent: 95, opacity: 0, filter: 'blur(10px)', duration: 1.05, ease: 'power3.inOut' }, .16)
+    .to('#introTop', { y: -44, opacity: 0, filter: motionBlur(10), duration: .68, ease: 'power2.inOut' }, .08)
+    .to('#introBottom', { y: 44, opacity: 0, filter: motionBlur(10), duration: .68, ease: 'power2.inOut' }, .08)
+    .to('#introFrame', { scale: 1.06, opacity: 0, filter: motionBlur(8), duration: .75, ease: 'power2.inOut' }, .12)
+    .to('#ribbonL', { xPercent: -95, opacity: 0, filter: motionBlur(10), duration: 1.05, ease: 'power3.inOut' }, .16)
+    .to('#ribbonR', { xPercent: 95, opacity: 0, filter: motionBlur(10), duration: 1.05, ease: 'power3.inOut' }, .16)
 
     /* 3. Cloud-soft feathered radial veil opening — ZERO sharp corners or seams */
     .to(maskState, {
@@ -1133,17 +1151,18 @@ function openInvite() {
     /* 5. Synchronized Hero Entrance emerging through the feathered mist */
     .to('#heroImg', {
       scale: 1.03,
-      filter: 'brightness(.68) saturate(.88) contrast(1.04) blur(0px)',
+      filter: lightCompositing ? 'brightness(.68) saturate(.88) contrast(1.04)' : 'brightness(.68) saturate(.88) contrast(1.04) blur(0px)',
       duration: 2.35,
       ease: 'power2.out'
     }, .45)
+    .to('#heroShade', { opacity: 0, duration: 2.35, ease: 'power2.out' }, .45)
     .to('#heroFrame', { opacity: 1, duration: 1.3, ease: 'power2.out' }, .85)
     .to(heroStaggers[0], { opacity: 1, y: 0, duration: 1.0, ease: 'power3.out' }, .88)
     .to(heroChars, {
-      opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)',
+      opacity: 1, y: 0, rotateX: 0, filter: motionBlur(0),
       duration: 1.15, stagger: .048, ease: 'power3.out'
     }, .96)
-    .to('#heroAmp', { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.1, ease: 'power3.out' }, 1.24)
+    .to('#heroAmp', { opacity: 1, scale: 1, filter: motionBlur(0), duration: 1.1, ease: 'power3.out' }, 1.24)
     .to(heroStaggers[1], { opacity: 1, y: 0, duration: .95, ease: 'power3.out' }, 1.48)
     .to('.hero-date .h-line', { scaleX: 1, duration: 1.1, ease: 'power3.out' }, 1.52)
     .to(heroStaggers[2], { opacity: 1, y: 0, duration: .95, ease: 'power3.out' }, 1.65)
@@ -1168,6 +1187,7 @@ function setMenu(open) {
   burger.setAttribute('aria-expanded', open);
   burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
   menu.setAttribute('aria-hidden', !open);
+  menu.inert = !open;
   if (lenis) open ? lenis.stop() : lenis.start();
   else body.style.overflow = open ? 'hidden' : '';
 }
@@ -1353,9 +1373,10 @@ $('#icsBtn').addEventListener('click', () => {
 /* ---------- Golden Dust in Hero ---------- */
 (() => {
   const c = $('#dust'); if (!c || reduce) return;
-  const x = c.getContext('2d'); let W, H, parts = [], run = false, raf;
+  const x = c.getContext('2d'); if (!x) return;
+  let W, H, parts = [], run = false, raf, visible = false;
   function size() {
-    const dpr = Math.min(devicePixelRatio || 1, 2); W = c.clientWidth; H = c.clientHeight;
+    const dpr = Math.min(devicePixelRatio || 1, lightCompositing ? 1.35 : 2); W = c.clientWidth; H = c.clientHeight;
     c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
     const n = W < 640 ? 36 : 76;
     parts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .35, vy: -(Math.random() * .28 + .06), vx: (Math.random() - .5) * .16, a: Math.random() * .55 + .2, t: Math.random() * 6.28 }));
@@ -1372,7 +1393,14 @@ $('#icsBtn').addEventListener('click', () => {
     raf = requestAnimationFrame(draw);
   }
   size(); addEventListener('resize', size);
-  new IntersectionObserver(([e]) => { if (e.isIntersecting && !run) { run = true; draw(); } else if (!e.isIntersecting && run) { run = false; cancelAnimationFrame(raf); } }).observe(c);
+  function updateDust() {
+    const shouldRun = visible && body.classList.contains('opened') && !document.hidden;
+    if (shouldRun && !run) { run = true; draw(); }
+    else if (!shouldRun && run) { run = false; cancelAnimationFrame(raf); }
+  }
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; updateDust(); }).observe(c);
+  document.addEventListener('invitationopened', updateDust, { once: true });
+  document.addEventListener('visibilitychange', updateDust);
 })();
 
 /* ---------- Generative Music Box (Original Local WebAudio Synthesis) ---------- */
