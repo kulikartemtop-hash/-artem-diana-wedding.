@@ -31,9 +31,6 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:auto;-webkit-text-size-adjust:100%;overflow-x:clip}
-html.lenis,html.lenis body{height:auto}
-.lenis.lenis-smooth{scroll-behavior:auto!important}
-.lenis.lenis-stopped{overflow:hidden}
 body{margin:0;background:var(--ivory);color:var(--ink);font:300 16px/1.7 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 body.locked{overflow:hidden;height:100vh;height:100svh}
 img{display:block;max-width:100%}
@@ -171,13 +168,13 @@ button{font:inherit;color:inherit}
 .burger span:nth-child(1){top:17px}.burger span:nth-child(2){top:26px;left:18px}
 body.menu-open .burger span:nth-child(1){transform:translateY(4.5px) rotate(45deg)}
 body.menu-open .burger span:nth-child(2){left:10px;transform:translateY(-4.5px) rotate(-45deg)}
-.mobile-menu{position:fixed;inset:0;z-index:55;background:var(--ivory);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;clip-path:circle(0% at calc(100% - 44px) 44px);transition:clip-path .85s var(--ease-io),visibility 0s linear .85s;visibility:hidden;pointer-events:none}
-body.menu-open .mobile-menu{clip-path:circle(150% at calc(100% - 44px) 44px);visibility:visible;pointer-events:auto;transition-delay:0s}
+.mobile-menu{position:fixed;inset:0;z-index:55;background:var(--ivory);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;transition:opacity .28s ease,visibility 0s linear .28s;visibility:hidden;pointer-events:none}
+body.menu-open .mobile-menu{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
 body.menu-open .nav{color:var(--ink);background:transparent;box-shadow:none}
-.mobile-menu a{font:300 clamp(34px,9vw,52px)/1.25 var(--serif);opacity:0;transform:translateY(20px);transition:opacity .55s,transform .55s var(--ease)}
+.mobile-menu a{font:300 clamp(34px,9vw,52px)/1.25 var(--serif);opacity:0;translate:0 10px;transition:opacity .32s,translate .32s var(--ease)}
 .mobile-menu a em{font:400 .85em var(--script);color:var(--gold)}
-body.menu-open .mobile-menu a{opacity:1;transform:none;transition-delay:calc(.22s + var(--i)*.055s)}
-.mobile-menu .kicker{margin-top:26px;opacity:0;transition:opacity .5s .6s}
+body.menu-open .mobile-menu a{opacity:1;translate:0 0;transition-delay:calc(var(--i)*.028s)}
+.mobile-menu .kicker{margin-top:26px;opacity:0;transition:opacity .35s .2s}
 body.menu-open .mobile-menu .kicker{opacity:1}
 
 /* ============ HERO ============ */
@@ -476,19 +473,55 @@ body.menu-open .mobile-menu .kicker{opacity:1}
 @keyframes soft-open{to{opacity:0}}
 @keyframes soft-ribbon-left{to{opacity:0;translate:-90% 0}}
 @keyframes soft-ribbon-right{to{opacity:0;translate:90% 0}}
-@keyframes soft-reveal{from{opacity:0;translate:var(--reveal-x,0) var(--reveal-y,44px);scale:var(--reveal-scale,1)}}
 .intro.fallback-open{animation:soft-open 1.12s var(--ease) both}
 .fallback-open .intro-ribbon.l{animation:soft-ribbon-left .9s var(--ease) both}
 .fallback-open .intro-ribbon.r{animation:soft-ribbon-right .9s var(--ease) both}
-.js-reveal-fallback .fallback-reveal{animation:soft-reveal 1.05s var(--ease) both}
-.js-motion-fallback [data-reveal="left"]{--reveal-x:-52px;--reveal-y:0px}
-.js-motion-fallback [data-reveal="right"]{--reveal-x:52px;--reveal-y:0px}
-.js-motion-fallback [data-reveal="zoom"]{--reveal-y:0px;--reveal-scale:.93}
-.js-motion-fallback [data-reveal="fade"]{--reveal-y:0px}
-.js-motion-fallback #marquee{animation:fallback-marquee 42s linear infinite}
-@keyframes fallback-marquee{to{transform:translateX(-50%)}}
 
-
+/* Animate the track, not each glyph. Pause loops outside the viewport. */
+@keyframes ticker{to{transform:translate3d(-50%,0,0)}}
+@keyframes stamp{to{transform:rotate(360deg)}}
+@keyframes heartDraw{to{stroke-dashoffset:0}}
+@keyframes appear{
+ from{opacity:0;translate:var(--dx,0px) var(--dy,24px);scale:var(--scale,1)}
+ to{opacity:1;translate:0 0;scale:1}
+}
+.pending-reveal:not(:focus-within){opacity:0}
+.arriving{animation:appear .84s cubic-bezier(.2,.68,.26,1) backwards}
+[data-reveal=left]{--dx:-32px;--dy:0px}
+[data-reveal=right]{--dx:32px;--dy:0px}
+[data-reveal=zoom]{--dy:0px;--scale:.955}
+[data-reveal=fade]{--dy:0px}
+.arriving:focus-within{animation:none}
+#calendar.draw .heart{animation:heartDraw 1.75s ease-in-out forwards}
+.motion #marquee{animation:ticker 42s linear infinite paused}
+.motion #badgeRing{animation:stamp 28s linear infinite paused}
+.motion #marquee.running,.motion #badgeRing.running{animation-play-state:running}
+.opened .char,.opened #heroImg{will-change:auto}
+.grain,.intro-veil::before{background-size:200px 200px}
+.nav.scrolled,.venue-card{backdrop-filter:none;-webkit-backdrop-filter:none}
+.nav{transition:background-color .35s,color .35s,box-shadow .35s}
+.nav,.nav.scrolled{padding-block:16px}
+@media(pointer:fine){html{scrollbar-gutter:stable}}
+@media(max-width:900px){.nav,.nav.scrolled{padding-block:14px}}
+@media(pointer:coarse),(max-width:720px){
+ .intro-veil{mask-image:none;-webkit-mask-image:none}
+ .grain{display:none}
+ .arch-img img,.venue-media img,.hero-media,.hero-content{will-change:auto}
+}
+@keyframes fillX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes fillY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pan{from{transform:translateY(-8%)}to{transform:translateY(8%)}}
+@keyframes heroPan{to{transform:translateY(12%)}}
+@keyframes heroType{to{translate:0 -48px;opacity:.2}}
+@supports (animation-timeline:view()) and (animation-range:entry 0% exit 100%){
+ .motion #progress{animation:fillX linear both;animation-timeline:scroll(root)}
+ .motion .timeline{view-timeline-name:--program;view-timeline-inset:64% 36%}
+ .motion #tFill{animation:fillY linear both;animation-timeline:--program}
+ .motion .hero{view-timeline-name:--hero}
+ .motion #heroMedia,.motion #heroContent{animation:heroPan linear both;animation-timeline:--hero;animation-range:exit 0% exit 100%}
+ .motion #heroContent{animation-name:heroType}
+ .motion [data-parallax]{animation:pan linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+}
 /* Original black-and-gold invitation palette; the reference's opening card stays ivory. */
 body{background:#080807;color:#f4eee4}
 main,.nav,.mobile-menu,.footer{
@@ -793,7 +826,7 @@ main .field input::placeholder,main .field textarea::placeholder{color:#bfb09a}
         <button class="btn btn-block" id="wishButton" type="submit">Оставить пожелание <svg><use href="#i-arrow"/></svg></button>
         <p class="status" id="wishStatus" role="status"></p>
       </form>
-      <div class="wishes" id="wishesList" data-lenis-prevent data-reveal="right" aria-live="polite"><div class="empty">Загружаем пожелания…</div></div>
+      <div class="wishes" id="wishesList" data-reveal="right" aria-live="polite"><div class="empty">Загружаем пожелания…</div></div>
     </div>
   </div>
 </section>
@@ -874,10 +907,7 @@ main .field input::placeholder,main .field textarea::placeholder{color:#bfb09a}
   <span class="music-tip" id="musicTip">Включить музыку</span>
 </button>
 
-<!-- Popular Luxury Animation Stack: GSAP 3 + ScrollTrigger + Lenis Smooth Scroll -->
 <script src="./assets/motion/gsap-3.12.7.min.js"></script>
-<script src="./assets/motion/ScrollTrigger-3.12.7.min.js"></script>
-<script src="./assets/motion/lenis-1.1.20.min.js"></script>
 <script>
 (() => {
 'use strict';
@@ -902,8 +932,6 @@ const finePointer = matchMedia('(pointer: fine)').matches;
 const lightCompositing = matchMedia('(pointer: coarse), (max-width: 720px)').matches;
 const motionBlur = n => lightCompositing ? 'none' : `blur(${n}px)`;
 const hasGSAP = typeof window.gsap !== 'undefined';
-const hasST = hasGSAP && typeof window.ScrollTrigger !== 'undefined';
-if (hasST) gsap.registerPlugin(ScrollTrigger);
 const body = document.body;
 const plural = (n, f) => { n = Math.abs(n) % 100; const n1 = n % 10; if (n > 10 && n < 20) return f[2]; if (n1 > 1 && n1 < 5) return f[1]; if (n1 === 1) return f[0]; return f[2]; };
 
@@ -912,21 +940,7 @@ $$('.split').forEach(el => {
   el.innerHTML = [...el.textContent].map(c => `<span class="char">${c}</span>`).join('');
 });
 
-/* ---------- Lenis Smooth Scroll synced with GSAP ---------- */
-let lenis = null;
-function initLenis() {
-  if (reduce || typeof window.Lenis === 'undefined' || lenis) return;
-  lenis = new Lenis({ duration: 1.25, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true, touchMultiplier: 1.4 });
-  if (hasST) lenis.on('scroll', ScrollTrigger.update);
-  if (hasGSAP) {
-    gsap.ticker.add(time => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
-  } else {
-    (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(0);
-  }
-}
-
-/* Smooth anchor scrolling via Lenis */
+// Native scroll keeps touch, keyboard and wheel movement on the same timeline.
 $$('a[href^="#"]').forEach(a => {
   a.addEventListener('click', e => {
     const id = a.getAttribute('href');
@@ -936,8 +950,7 @@ $$('a[href^="#"]').forEach(a => {
     e.preventDefault();
     if (body.classList.contains('menu-open')) setMenu(false);
     if (location.hash !== id) history.replaceState(null, '', id);
-    if (lenis) lenis.scrollTo(id === '#top' ? 0 : targetEl, { duration: 1.35 });
-    else targetEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    targetEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
   });
 });
 
@@ -950,7 +963,8 @@ let burstSparks = () => {};
   let W, H, raf, active = true;
   let amb = [], sparks = [];
   function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, lightCompositing ? 1.35 : 2);
+    const dpr = Math.min(devicePixelRatio || 1, lightCompositing ? 1.15 : 1.5);
+    if(W === introCanvas.clientWidth && H === introCanvas.clientHeight) return;
     W = introCanvas.clientWidth; H = introCanvas.clientHeight;
     introCanvas.width = W * dpr; introCanvas.height = H * dpr;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -975,11 +989,14 @@ let burstSparks = () => {};
       });
     }
   };
-  function draw() {
+  let lastIntro = 0;
+  function draw(now=performance.now()) {
     if (!active) return;
+    const dt = lastIntro ? Math.max(0,Math.min(2.5,(now-lastIntro)*.06)) : 1;
+    lastIntro = now;
     cx.clearRect(0, 0, W, H);
     for (const p of amb) {
-      p.x += p.vx; p.y += p.vy; p.t += .02;
+      p.x += p.vx*dt; p.y += p.vy*dt; p.t += .02*dt;
       if (p.y < -8) { p.y = H + 8; p.x = Math.random() * W; }
       const al = p.a * (.5 + .5 * Math.sin(p.t));
       cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 6.283);
@@ -987,7 +1004,7 @@ let burstSparks = () => {};
     }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
-      s.x += s.vx; s.y += s.vy; s.vx *= .965; s.vy *= .965; s.vy += .025; s.life -= s.decay;
+      s.x += s.vx*dt; s.y += s.vy*dt; s.vx *= .965**dt; s.vy *= .965**dt; s.vy += .025*dt; s.life -= s.decay*dt;
       if (s.life <= 0) { sparks.splice(i, 1); continue; }
       cx.save(); cx.globalAlpha = Math.max(0, s.life);
       cx.beginPath(); cx.arc(s.x, s.y, s.r * (0.5 + s.life * 0.6), 0, 6.283);
@@ -1034,14 +1051,14 @@ if (hasGSAP && !reduce) {
   gsap.to('.intro-hint', { opacity: .55, duration: 1.8, repeat: -1, yoyo: true, ease: 'sine.inOut' });
 
   /* Subtle magnetic follow on desktop hover over wax seal */
-  if (finePointer) {
+  if (finePointer && hasGSAP) {
     const qx = gsap.quickTo(sealBtn, 'x', { duration: .55, ease: 'power3.out' });
     const qy = gsap.quickTo(sealBtn, 'y', { duration: .55, ease: 'power3.out' });
     const qrx = gsap.quickTo(waxSeal, 'rotationY', { duration: .6, ease: 'power3.out' });
     const qry = gsap.quickTo(waxSeal, 'rotationX', { duration: .6, ease: 'power3.out' });
     intro.addEventListener('mousemove', e => {
       if (opened) return;
-      const r = sealBtn.getBoundingClientRect();
+      const r = $('#sealWrap').getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2);
       const dy = e.clientY - (r.top + r.height / 2);
       const dist = Math.hypot(dx, dy);
@@ -1081,14 +1098,12 @@ function finishOpen() {
   document.dispatchEvent(new Event('invitationopened'));
   $('#top').focus({ preventScroll: true });
   $('#music').classList.add('ready');
-  initLenis();
-  if (hasST) ScrollTrigger.refresh();
+  setupScrollAnimations();
   showMusicTip();
   if (initialHash && initialHash.length > 1) {
     const t = document.getElementById(initialHash.slice(1));
     if (t) setTimeout(() => {
-      if (lenis) lenis.scrollTo(t, { duration: 1.5 });
-      else t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
     }, 350);
   }
 }
@@ -1126,7 +1141,7 @@ function openInvite() {
     .to('#sealBtn', { scale: .9, duration: .16, ease: 'power2.in' }, 0)
     .to('#sealWrap', { scale: 1.32, opacity: 0, filter: motionBlur(14), duration: .72, ease: 'power3.out' }, .16)
     .to('#introHalo', { opacity: .82, scale: 1.35, duration: .7, ease: 'power2.out' }, .1)
-    .to('#introHalo', { opacity: 0, scale: 2.9, duration: 1.35, ease: 'power2.inOut' }, .72)
+    .to('#introHalo', { opacity: 0, scale: lightCompositing ? 1.65 : 2.9, duration: 1.35, ease: 'power2.inOut' }, .72)
 
     /* 2. Typography, soft frame & feathered ribbon part gracefully */
     .to('#introTop', { y: -44, opacity: 0, filter: motionBlur(10), duration: .68, ease: 'power2.inOut' }, .08)
@@ -1140,9 +1155,9 @@ function openInvite() {
       r: 136,
       duration: 1.78,
       ease: 'power2.inOut',
-      onUpdate: () => introVeil.style.setProperty('--r', maskState.r.toFixed(2) + 'vmax')
+      onUpdate: lightCompositing ? undefined : () => introVeil.style.setProperty('--r', maskState.r.toFixed(2) + 'vmax')
     }, .18)
-    .to('#introVeil', { opacity: 0, duration: .52, ease: 'power1.out' }, 1.56)
+    .to('#introVeil', { opacity: 0, duration: lightCompositing ? 1.38 : .52, ease: 'power1.out' }, lightCompositing ? .47 : 1.56)
 
     /* 4. Underlying blurred silk drapes float outward with rounded feathered edges */
     .to('.intro-silk-l', { xPercent: -115, opacity: 0, duration: 1.78, ease: 'power2.inOut' }, .28)
@@ -1188,8 +1203,7 @@ function setMenu(open) {
   burger.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
   menu.setAttribute('aria-hidden', !open);
   menu.inert = !open;
-  if (lenis) open ? lenis.stop() : lenis.start();
-  else body.style.overflow = open ? 'hidden' : '';
+  body.style.overflow = open ? 'hidden' : '';
 }
 burger.addEventListener('click', () => setMenu(!body.classList.contains('menu-open')));
 document.addEventListener('keydown', e => {
@@ -1222,121 +1236,90 @@ addEventListener('scroll', () => {
   g.innerHTML = html;
 })();
 
-/* ---------- GSAP ScrollTrigger Choreography ---------- */
+/* Trigger entrances on stable layout boxes, once. No per-word scroll writes. */
 function setupScrollAnimations() {
-  /* Seamless Marquee */
-  const mq = $('#marquee');
-  mq.innerHTML += mq.innerHTML;
-  if (hasGSAP && !reduce) {
-    gsap.to(mq, { xPercent: -50, duration: 42, repeat: -1, ease: 'none' });
-  }
-
-  if (!hasST || reduce) {
-    const h = $('#calHeart'); if (h) h.style.strokeDashoffset = '0';
-    $$('.t-item').forEach(it => it.classList.add('lit'));
-    $('#tFill').style.transform = 'scaleY(1)';
-    if (!reduce && 'IntersectionObserver' in window) {
-      if (!hasGSAP) body.classList.add('js-motion-fallback');
-      const revealObserver = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.classList.add('fallback-reveal');
-          revealObserver.unobserve(entry.target);
-        }
-      }, { rootMargin: '0px 0px -14% 0px' });
-      body.classList.add('js-reveal-fallback');
-      $$('[data-reveal], #detailCards .card').forEach(el => revealObserver.observe(el));
-    }
+  const timeline = $('#timeline'), fill = $('#tFill'), progress = $('#progress');
+  const items = $$('.t-item');
+  if (reduce || !('IntersectionObserver' in window)) {
+    $('#calHeart').style.strokeDashoffset = '0';
+    items.forEach(el => el.classList.add('lit'));
+    fill.style.transform = 'scaleY(1)';
     return;
   }
+  const mq = $('#marquee');
+  mq.innerHTML += mq.innerHTML;
+  body.classList.add('motion');
+  const loops = new IntersectionObserver(entries => {
+    for (const e of entries) e.target.classList.toggle('running',e.isIntersecting);
+  });
+  loops.observe(mq); loops.observe($('#badgeRing'));
 
-  /* Top Reading Progress */
-  gsap.to('#progress', {
-    scaleX: 1, ease: 'none',
-    scrollTrigger: { trigger: document.documentElement, start: 'top top', end: 'bottom bottom', scrub: .2 }
+  const reveal = new IntersectionObserver(entries => {
+    let delay = 0;
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const el = e.target;
+      reveal.unobserve(el);
+      el.classList.remove("pending-reveal");
+      if (el.id === 'calendar') el.classList.add('draw');
+      if (e.boundingClientRect.top < innerHeight*.18 || el.matches(':focus-within')) continue;
+      el.style.animationDelay = Math.min(delay++ * 65,195) + 'ms';
+      el.classList.add('arriving');
+    }
+  });
+  document.addEventListener('animationend', e => {
+    if (e.animationName !== 'appear') return;
+    e.target.classList.remove('arriving');
+    e.target.style.removeProperty('animation-delay');
+  });
+  $$('[data-reveal], #detailCards .card').forEach(el => {
+    el.classList.add('pending-reveal');
+    reveal.observe(el);
   });
 
-  /* Hero Scroll Parallax */
-  gsap.to('#heroMedia', {
-    yPercent: 18, ease: 'none',
-    scrollTrigger: { trigger: '#top', start: 'top top', end: 'bottom top', scrub: true }
-  });
-  gsap.to('#heroContent', {
-    y: -70, opacity: .15, ease: 'none',
-    scrollTrigger: { trigger: '#top', start: 'top top', end: 'bottom top', scrub: true }
-  });
+  const nodes = new IntersectionObserver(entries => {
+    for (const e of entries) e.target.closest('.t-item').classList.toggle('lit',
+      e.isIntersecting || e.boundingClientRect.bottom <= 0);
+  }, {rootMargin:'0px 0px -36% 0px'});
+  items.forEach(item => nodes.observe(item.querySelector('.t-node')));
 
-  /* Rotating circular stamp badge */
-  gsap.to('#badgeRing', { rotation: 360, duration: 28, repeat: -1, ease: 'none' });
-
-  /* Safe Image Parallax (height:126% top:-13%, so ±9% never exposes gaps!) */
-  $$('[data-parallax]').forEach(img => {
-    const k = parseFloat(img.dataset.parallax) || 9;
-    gsap.fromTo(img, { yPercent: -k }, {
-      yPercent: k, ease: 'none',
-      scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true }
-    });
-  });
-
-  /* Universal Editorial Reveals */
-  $$('[data-reveal]').forEach(el => {
-    const mode = el.dataset.reveal || 'up';
-    const from = { opacity: 0, duration: 1.15, ease: 'power3.out', clearProps: 'transform,opacity' };
-    if (mode === 'up' || mode === '') from.y = 44;
-    else if (mode === 'left') from.x = -52;
-    else if (mode === 'right') from.x = 52;
-    else if (mode === 'zoom') from.scale = .93;
-    gsap.from(el, {
-      ...from,
-      scrollTrigger: { trigger: el, start: 'top 86%', once: true }
-    });
-  });
-
-  /* Hand-drawn Heart on September 11 */
-  const heart = $('#calHeart');
-  if (heart) {
-    gsap.to(heart, {
-      strokeDashoffset: 0, duration: 2.1, ease: 'power2.inOut',
-      scrollTrigger: { trigger: '#calendar', start: 'top 76%', once: true }
-    });
+  if (!CSS.supports('(animation-timeline:view()) and (animation-range:entry 0% exit 100%)')) {
+    let pending = false;
+    const clamp = n => Math.max(0, Math.min(1, n));
+    function paint() {
+      pending = false;
+      const rect = timeline.getBoundingClientRect();
+      const extent = Math.max(1,document.documentElement.scrollHeight-innerHeight);
+      progress.style.transform = 'scaleX('+clamp(scrollY/extent)+')';
+      fill.style.transform = 'scaleY('+clamp((innerHeight*.64-rect.top)/rect.height)+')';
+    }
+    function schedule() {
+      if (!pending) {pending = true; requestAnimationFrame(paint);}
+    }
+    addEventListener('scroll',schedule,{passive:true});
+    addEventListener('resize',schedule);
+    schedule();
   }
 
-  /* Timeline Spine Scrub + Node Lighting */
-  gsap.to('#tFill', {
-    scaleY: 1, ease: 'none',
-    scrollTrigger: { trigger: '#timeline', start: 'top 64%', end: 'bottom 64%', scrub: .3 }
-  });
-  $$('.t-item').forEach(item => {
-    ScrollTrigger.create({
-      trigger: item, start: 'top 64%',
-      onEnter: () => item.classList.add('lit'),
-      onLeaveBack: () => item.classList.remove('lit')
-    });
-  });
-
-  /* Staggered Arch Detail Cards */
-  gsap.from('#detailCards .card', {
-    y: 56, opacity: 0, duration: 1.1, stagger: .15, ease: 'power3.out', clearProps: 'transform,opacity',
-    scrollTrigger: { trigger: '#detailCards', start: 'top 82%', once: true }
-  });
-
   /* Subtle Magnetic Pull on Primary Buttons (desktop only) */
-  if (finePointer) {
+  if (finePointer && hasGSAP) {
     $$('.magnetic').forEach(btn => {
       const qx = gsap.quickTo(btn, 'x', { duration: .45, ease: 'power3.out' });
       const qy = gsap.quickTo(btn, 'y', { duration: .45, ease: 'power3.out' });
       btn.addEventListener('mousemove', e => {
         const r = btn.getBoundingClientRect();
-        qx((e.clientX - r.left - r.width / 2) * .16);
-        qy((e.clientY - r.top - r.height / 2) * .22);
+        const x = +gsap.getProperty(btn, 'x') || 0, y = +gsap.getProperty(btn, 'y') || 0;
+        qx((e.clientX - r.left + x - r.width / 2) * .16);
+        qy((e.clientY - r.top + y - r.height / 2) * .22);
       });
       btn.addEventListener('mouseleave', () => { qx(0); qy(0); });
     });
   }
 }
-setupScrollAnimations();
 
 /* ---------- Countdown ---------- */
+let timerVisible = false;
+new IntersectionObserver(([e])=>{timerVisible=e.isIntersecting}).observe($(".countdown"));
 const target = new Date(2027, 8, 11, 14, 0, 0).getTime();
 const cd = { D: $('#cdD'), H: $('#cdH'), M: $('#cdM'), S: $('#cdS') };
 const cl = { D: $('#cdDL'), H: $('#cdHL'), M: $('#cdML'), S: $('#cdSL') };
@@ -1345,9 +1328,10 @@ function setUnit(k, v, pad) {
   const s = String(v).padStart(pad, '0');
   if (cd[k].textContent !== s) {
     cd[k].textContent = s;
-    if (hasGSAP && !reduce) gsap.fromTo(cd[k], { y: -8, opacity: .35 }, { y: 0, opacity: 1, duration: .48, ease: 'power2.out' });
+    if (timerVisible && hasGSAP && !reduce) gsap.fromTo(cd[k], { y: -8, opacity: .35 }, { y: 0, opacity: 1, duration: .48, ease: 'power2.out' });
   }
-  cl[k].textContent = plural(v, words[k]);
+  const label = plural(v, words[k]);
+  if (cl[k].textContent !== label) cl[k].textContent = label;
 }
 function tickCountdown() {
   const n = Math.max(0, target - Date.now());
@@ -1376,15 +1360,26 @@ $('#icsBtn').addEventListener('click', () => {
   const x = c.getContext('2d'); if (!x) return;
   let W, H, parts = [], run = false, raf, visible = false;
   function size() {
-    const dpr = Math.min(devicePixelRatio || 1, lightCompositing ? 1.35 : 2); W = c.clientWidth; H = c.clientHeight;
+    const dpr = Math.min(devicePixelRatio || 1, lightCompositing ? 1.15 : 1.5);
+    if (W === c.clientWidth && H === c.clientHeight) return;
+    const oldW=W,oldH=H;
+    W = c.clientWidth; H = c.clientHeight;
+    if(!W || !H)return;
     c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = W < 640 ? 36 : 76;
+    if (parts.length && oldW && oldH) {
+      for(const p of parts){p.x*=W/oldW;p.y*=H/oldH;}
+      return;
+    }
+    const n = W < 640 ? 32 : 58;
     parts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .35, vy: -(Math.random() * .28 + .06), vx: (Math.random() - .5) * .16, a: Math.random() * .55 + .2, t: Math.random() * 6.28 }));
   }
-  function draw() {
+  let previous = 0;
+  function draw(now=performance.now()) {
+    const dt=previous ? Math.max(0,Math.min(2.5,(now-previous)*.06)) : 1;
+    previous=now;
     x.clearRect(0, 0, W, H);
     for (const p of parts) {
-      p.x += p.vx; p.y += p.vy; p.t += .018;
+      p.x += p.vx*dt; p.y += p.vy*dt; p.t += .018*dt;
       if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
       const al = p.a * (.55 + .45 * Math.sin(p.t));
       x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fillStyle = `rgba(236,214,168,${al})`; x.fill();
@@ -1395,7 +1390,7 @@ $('#icsBtn').addEventListener('click', () => {
   size(); addEventListener('resize', size);
   function updateDust() {
     const shouldRun = visible && body.classList.contains('opened') && !document.hidden;
-    if (shouldRun && !run) { run = true; draw(); }
+    if (shouldRun && !run) { run = true; previous=0; draw(); }
     else if (!shouldRun && run) { run = false; cancelAnimationFrame(raf); }
   }
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; updateDust(); }).observe(c);
