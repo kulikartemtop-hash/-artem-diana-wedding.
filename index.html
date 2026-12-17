@@ -469,6 +469,7 @@ body.menu-open .mobile-menu .kicker{opacity:1}
   }
 }
 .motion-option{display:inline-block;margin-top:12px;padding:8px 10px;color:var(--ink-2);background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:500 13px/1.35 var(--sans)}
+#enableOnPage{position:fixed;bottom:24px;left:14px;z-index:65;padding:12px 16px;color:#f9e3b6;background:#17130f;border:1px solid #c9a66b99;border-radius:30px;text-decoration:none}
 .motion-option[hidden]{display:none}
 @keyframes soft-open{to{opacity:0}}
 @keyframes soft-ribbon-left{to{opacity:0;translate:-90% 0}}
@@ -482,14 +483,17 @@ body.menu-open .mobile-menu .kicker{opacity:1}
 @keyframes stamp{to{transform:rotate(360deg)}}
 @keyframes heartDraw{to{stroke-dashoffset:0}}
 @keyframes appear{
- from{opacity:0;translate:var(--dx,0px) var(--dy,24px);scale:var(--scale,1)}
- to{opacity:1;translate:0 0;scale:1}
+ from{opacity:0;transform:translate3d(var(--dx,0px),var(--dy,42px),0) scale(var(--scale,1))}
+ to{opacity:1;transform:translate3d(0,0,0) scale(1)}
 }
 .pending-reveal:not(:focus-within){opacity:0}
-.arriving{animation:appear .84s cubic-bezier(.2,.68,.26,1) backwards}
-[data-reveal=left]{--dx:-32px;--dy:0px}
-[data-reveal=right]{--dx:32px;--dy:0px}
-[data-reveal=zoom]{--dy:0px;--scale:.955}
+.arriving{animation:appear 1.16s cubic-bezier(.19,.62,.22,1) backwards}
+.arriving.card{--dy:52px;--scale:.95}
+.arriving.t-item{--dx:-26px;--dy:20px}
+.arriving.t-item.rev{--dx:26px}
+[data-reveal=left]{--dx:-46px;--dy:0px}
+[data-reveal=right]{--dx:46px;--dy:0px}
+[data-reveal=zoom]{--dy:0px;--scale:.9}
 [data-reveal=fade]{--dy:0px}
 .arriving:focus-within{animation:none}
 #calendar.draw .heart{animation:heartDraw 1.75s ease-in-out forwards}
@@ -919,8 +923,15 @@ const forceFullMotion = motionUrl.searchParams.get('motion') === 'full';
 const reduce = prefersReduced && !forceFullMotion;
 if (forceFullMotion) document.documentElement.dataset.motion = 'full';
 const motionOption = $('#motionOption');
-if (prefersReduced || forceFullMotion) {
+if (prefersReduced) {
   motionOption.hidden = false;
+  if (reduce) {
+    const enable = motionOption.cloneNode(true);
+    enable.id = 'enableOnPage';
+    enable.textContent = '✦ Включить анимации';
+    enable.addEventListener('click', () => motionOption.click());
+    document.addEventListener('invitationopened', () => document.body.append(enable), {once:true});
+  }
   motionOption.textContent = forceFullMotion ? 'Использовать настройки телефона' : 'Включить анимации';
   motionOption.addEventListener('click', () => {
     if (forceFullMotion) motionUrl.searchParams.delete('motion');
@@ -1236,7 +1247,7 @@ addEventListener('scroll', () => {
   g.innerHTML = html;
 })();
 
-/* Trigger entrances on stable layout boxes, once. No per-word scroll writes. */
+/* Separate entry and reset boundaries prevent flicker on short reverse scrolls. */
 function setupScrollAnimations() {
   const timeline = $('#timeline'), fill = $('#tFill'), progress = $('#progress');
   const items = $$('.t-item');
@@ -1254,28 +1265,41 @@ function setupScrollAnimations() {
   });
   loops.observe(mq); loops.observe($('#badgeRing'));
 
+  const blocks = $$('[data-reveal], #detailCards .card');
+  function arm(el) {
+    if (el.matches(':focus-within')) return;
+    el.classList.remove('arriving','draw');
+    el.style.removeProperty('animation-delay');
+    el.classList.add('pending-reveal');
+  }
+  function show(el) {
+    el.classList.remove('pending-reveal','arriving');
+    el.style.removeProperty('animation-delay');
+    if (el.id === 'calendar') el.classList.add('draw');
+  }
+  // Start at the viewport edge. Do not rewind until the entire block has left by 64px.
+  const reset = new IntersectionObserver(entries => {
+    for (const e of entries) if (!e.isIntersecting) arm(e.target);
+  }, {rootMargin:'64px 0px'});
   const reveal = new IntersectionObserver(entries => {
     let delay = 0;
     for (const e of entries) {
-      if (!e.isIntersecting) continue;
       const el = e.target;
-      reveal.unobserve(el);
-      el.classList.remove("pending-reveal");
-      if (el.id === 'calendar') el.classList.add('draw');
-      if (e.boundingClientRect.top < innerHeight*.18 || el.matches(':focus-within')) continue;
-      el.style.animationDelay = Math.min(delay++ * 65,195) + 'ms';
+      if (!e.isIntersecting || !el.classList.contains('pending-reveal')) continue;
+      show(el);
+      if (el.matches(':focus-within')) continue;
+      el.style.animationDelay = Math.min(delay++ * 85,255) + 'ms';
       el.classList.add('arriving');
     }
   });
   document.addEventListener('animationend', e => {
-    if (e.animationName !== 'appear') return;
-    e.target.classList.remove('arriving');
-    e.target.style.removeProperty('animation-delay');
+    if (e.animationName === 'appear') show(e.target);
   });
-  $$('[data-reveal], #detailCards .card').forEach(el => {
-    el.classList.add('pending-reveal');
-    reveal.observe(el);
+  document.addEventListener('focusin', e => {
+    const el = e.target.closest('.pending-reveal,.arriving');
+    if (el) show(el);
   });
+  blocks.forEach(el => {arm(el);reset.observe(el);reveal.observe(el);});
 
   const nodes = new IntersectionObserver(entries => {
     for (const e of entries) e.target.closest('.t-item').classList.toggle('lit',
@@ -1283,13 +1307,25 @@ function setupScrollAnimations() {
   }, {rootMargin:'0px 0px -36% 0px'});
   items.forEach(item => nodes.observe(item.querySelector('.t-node')));
 
-  if (!CSS.supports('(animation-timeline:view()) and (animation-range:entry 0% exit 100%)')) {
+  if (!window.CSS || !CSS.supports('(animation-timeline:view()) and (animation-range:entry 0% exit 100%)')) {
+    const hero=$('#top'), media=$('#heroMedia'), words=$('#heroContent');
+    const images=$$('[data-parallax]');
     let pending = false;
     const clamp = n => Math.max(0, Math.min(1, n));
     function paint() {
       pending = false;
       const rect = timeline.getBoundingClientRect();
+      const bounds=hero.getBoundingClientRect();
+      const boxes=images.map(img=>img.parentElement.getBoundingClientRect());
       const extent = Math.max(1,document.documentElement.scrollHeight-innerHeight);
+      const phase=clamp(-bounds.top/Math.max(1,bounds.height));
+      media.style.transform='translate3d(0,'+(12*phase)+'%,0)';
+      words.style.transform='translate3d(0,'+(-48*phase)+'px,0)';
+      words.style.opacity=1-.8*phase;
+      images.forEach((img,i)=>{
+        const b=boxes[i], amount=clamp((innerHeight-b.top)/(innerHeight+b.height));
+        img.style.transform='translate3d(0,'+(amount*16-8)+'%,0)';
+      });
       progress.style.transform = 'scaleX('+clamp(scrollY/extent)+')';
       fill.style.transform = 'scaleY('+clamp((innerHeight*.64-rect.top)/rect.height)+')';
     }
@@ -1298,6 +1334,7 @@ function setupScrollAnimations() {
     }
     addEventListener('scroll',schedule,{passive:true});
     addEventListener('resize',schedule);
+    if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(body);
     schedule();
   }
 
