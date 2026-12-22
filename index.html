@@ -1198,7 +1198,21 @@ function openInvite() {
 }
 
 sealBtn.addEventListener('click', openInvite);
-setTimeout(() => sealBtn.focus({ preventScroll: true }), 260);
+if (motionUrl.searchParams.get('open') === 'auto') {
+  $('.intro-hint').textContent = 'Открываем приглашение…';
+  const reveal = () => {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', reveal);
+    setTimeout(() => {
+      if (document.hidden) document.addEventListener('visibilitychange', reveal);
+      else if (!opened) openInvite();
+    }, 1450);
+  };
+  if (document.hidden) document.addEventListener('visibilitychange', reveal);
+  else reveal();
+} else {
+  setTimeout(() => { if (!opened) sealBtn.focus({ preventScroll: true }); }, 260);
+}
 document.addEventListener('keydown', e => {
   if (opened || (e.key !== 'Enter' && e.key !== ' ')) return;
   if (e.target.closest?.('button, a, input, textarea, select')) return;
